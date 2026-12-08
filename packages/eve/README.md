@@ -1,11 +1,11 @@
-# @eve-appointment-extension/eve
+# @mintelligence/eve-appointment
 
-[![npm](https://img.shields.io/npm/v/@eve-appointment-extension/eve)](https://www.npmjs.com/package/@eve-appointment-extension/eve)
+[![npm](https://img.shields.io/npm/v/@mintelligence/eve-appointment)](https://www.npmjs.com/package/@mintelligence/eve-appointment)
 
-An [eve](https://eve.dev) extension that takes appointments on LINE for clinics, barbers, spas and other shops that work by booking. Customers pick a service, a doctor or staff member and a free time from Flex cards, check a summary, and confirm; the booking goes into Google Calendar. The shop's services, staff, opening hours and closures come from a Google Sheet, so a shop changes them without touching code. LINE runs through [`@m-intelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line).
+An [eve](https://eve.dev) extension that takes appointments on LINE for clinics, barbers, spas and other shops that work by booking. Customers pick a service, a doctor or staff member and a free time from Flex cards, check a summary, and confirm; the booking goes into Google Calendar. The shop's services, staff, opening hours and closures come from a Google Sheet, so a shop changes them without touching code. LINE runs through [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line).
 
 ```bash
-npm install @eve-appointment-extension/eve
+npm install @mintelligence/eve-appointment
 ```
 
 Needs eve 1.5 or later and Node.js 24. Source, the ready-to-deploy agent, the Sheet template and the setup guides (English and Thai) are in the [repository](https://github.com/mintelligence-dev/eve-appointment-extension).
@@ -14,7 +14,7 @@ Needs eve 1.5 or later and Node.js 24. Source, the ready-to-deploy agent, the Sh
 
 ```ts
 // agent/extensions/appointment.ts
-import appointment from "@eve-appointment-extension/eve";
+import appointment from "@mintelligence/eve-appointment";
 
 export default appointment({
   google: {

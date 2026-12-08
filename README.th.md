@@ -5,11 +5,13 @@
 ใช้ได้ 2 แบบ: deploy agent สำเร็จรูปใน repo นี้ด้วยปุ่มด้านล่าง หรือ[ใส่ extension](#ใช้กับ-eve-agent-ของคุณเอง)ลงใน eve agent ที่มีอยู่แล้ว
 
 [![CI](https://github.com/mintelligence-dev/eve-appointment-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/mintelligence-dev/eve-appointment-extension/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/@eve-appointment-extension/eve?label=npm%20%40eve-appointment-extension%2Feve)](https://www.npmjs.com/package/@eve-appointment-extension/eve)
+[![npm](https://img.shields.io/npm/v/@mintelligence/eve-appointment?label=npm%20%40mintelligence%2Feve-appointment)](https://www.npmjs.com/package/@mintelligence/eve-appointment)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![eve](https://img.shields.io/badge/eve-1.5-black)](https://eve.dev)
 [![Node](https://img.shields.io/badge/Node-24.x-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+
+> เปลี่ยนชื่อแล้ว: แพ็กเกจเดิมชื่อ `@eve-appointment-extension/eve` และ `@eve-appointment-extension/core` ตอนนี้เป็น `@mintelligence/eve-appointment` และ `@mintelligence/eve-appointment-core` โค้ดเหมือนเดิม ชื่อเดิมถูก deprecate บน npm แล้ว
 [![LINE](https://img.shields.io/badge/LINE-Messaging%20API-06c755?logo=line&logoColor=white)](https://developers.line.biz/en/docs/messaging-api/)
 
 [English](README.md) · **ภาษาไทย**
@@ -89,15 +91,15 @@ npm run dev                      # dev server ที่ http://127.0.0.1:2000
 
 ## ใช้กับ eve agent ของคุณเอง
 
-ผู้ช่วยรับนัดคือ eve extension [`@eve-appointment-extension/eve`](packages/eve) ติดตั้งแล้ว mount ด้วยไฟล์ใน `agent/extensions/`:
+ผู้ช่วยรับนัดคือ eve extension [`@mintelligence/eve-appointment`](packages/eve) ติดตั้งแล้ว mount ด้วยไฟล์ใน `agent/extensions/`:
 
 ```bash
-npm install @eve-appointment-extension/eve
+npm install @mintelligence/eve-appointment
 ```
 
 ```ts
 // agent/extensions/appointment.ts
-import appointment from "@eve-appointment-extension/eve";
+import appointment from "@mintelligence/eve-appointment";
 
 export default appointment({
   google: {
@@ -109,7 +111,7 @@ export default appointment({
 });
 ```
 
-agent จะได้ช่องทาง LINE ที่ `/eve/v1/line`, tool จองคิว 4 ตัว (`appointment__list_staff`, `appointment__get_available_slots`, `appointment__review_booking`, `appointment__book_appointment`) และคำสั่งขั้นตอนการจอง ค่าที่ตั้งได้ทั้งหมดอยู่ใน [packages/eve/README.md](packages/eve/README.md) ส่วนกฎการจองที่ไม่ผูกกับ eve หรือ LINE อยู่ใน [`@eve-appointment-extension/core`](packages/core)
+agent จะได้ช่องทาง LINE ที่ `/eve/v1/line`, tool จองคิว 4 ตัว (`appointment__list_staff`, `appointment__get_available_slots`, `appointment__review_booking`, `appointment__book_appointment`) และคำสั่งขั้นตอนการจอง ค่าที่ตั้งได้ทั้งหมดอยู่ใน [packages/eve/README.md](packages/eve/README.md) ส่วนกฎการจองที่ไม่ผูกกับ eve หรือ LINE อยู่ใน [`@mintelligence/eve-appointment-core`](packages/core)
 
 ## โครงสร้างโปรเจกต์
 
@@ -120,7 +122,7 @@ agent/                            # agent ที่ปุ่ม Deploy ติด
 ├── channels/eve.ts               # HTTP session API ของ eve + TUI
 └── extensions/appointment.ts     # mount extension ด้วย environment variables
 packages/
-├── core/                         # @eve-appointment-extension/core: กฎการจอง ไม่ผูกกับ eve หรือ LINE
+├── core/                         # @mintelligence/eve-appointment-core: กฎการจอง ไม่ผูกกับ eve หรือ LINE
 │   ├── src/
 │   │   ├── settings.ts           # Google credentials, calendar ของร้าน และ Sheet ID ที่แอปส่งเข้ามา
 │   │   ├── config.ts             # โหลดข้อมูลร้านจาก Sheet (cache 1 นาที) หรือค่าเริ่มต้น
@@ -132,7 +134,7 @@ packages/
 │   │   ├── holidays.ts           # ปฏิทินวันหยุด (cache 6 ชั่วโมง) + วันปิด/เปิดพิเศษ
 │   │   └── booking.ts            # ตรวจการจองที่ review และ book ใช้ร่วมกัน
 │   └── test/                     # unit test ที่ไม่ต้องใช้ network (npm test)
-└── eve/                          # @eve-appointment-extension/eve: eve extension
+└── eve/                          # @mintelligence/eve-appointment: eve extension
     └── extension/
         ├── extension.ts          # ค่าที่ตั้งตอน mount
         ├── instructions/         # ขั้นตอนและกฎการจอง ข้อมูลร้าน และวันเวลาปัจจุบันทุก turn
@@ -154,14 +156,14 @@ templates/
 
 ## เทคโนโลยีที่ใช้
 
-[eve](https://eve.dev) · TypeScript · Node 24 · [Vercel Chat SDK](https://eve.dev/docs/channels/chat-sdk) + [`@m-intelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · Google Calendar API · Google Sheets API · Vercel
+[eve](https://eve.dev) · TypeScript · Node 24 · [Vercel Chat SDK](https://eve.dev/docs/channels/chat-sdk) + [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · Google Calendar API · Google Sheets API · Vercel
 
 ## อ่านเพิ่ม
 
 - [เอกสาร eve](https://eve.dev/docs)
 - [ช่องทาง Chat SDK ของ eve](https://eve.dev/docs/channels/chat-sdk)
 - [LINE Messaging API](https://developers.line.biz/en/docs/messaging-api/)
-- [@m-intelligence/chat-adapter-line](https://github.com/mintelligence-dev/chat-adapter-line)
+- [@mintelligence/chat-adapter-line](https://github.com/mintelligence-dev/chat-adapter-line)
 
 ## ร่วมพัฒนา
 

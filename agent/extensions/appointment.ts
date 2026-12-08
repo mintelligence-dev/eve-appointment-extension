@@ -1,4 +1,4 @@
-import appointment from "@eve-appointment-extension/eve";
+import appointment from "@mintelligence/eve-appointment";
 
 // Mounts the booking extension: the LINE channel (webhook /eve/v1/line), the booking tools
 // (appointment__list_staff, appointment__get_available_slots, appointment__review_booking,

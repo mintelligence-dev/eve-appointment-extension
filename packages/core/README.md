@@ -1,8 +1,8 @@
-# @eve-appointment-extension/core
+# @mintelligence/eve-appointment-core
 
-[![npm](https://img.shields.io/npm/v/@eve-appointment-extension/core)](https://www.npmjs.com/package/@eve-appointment-extension/core)
+[![npm](https://img.shields.io/npm/v/@mintelligence/eve-appointment-core)](https://www.npmjs.com/package/@mintelligence/eve-appointment-core)
 
-The booking rules of [`@eve-appointment-extension/eve`](https://www.npmjs.com/package/@eve-appointment-extension/eve) on their own, with no LINE or eve dependency.
+The booking rules of [`@mintelligence/eve-appointment`](https://www.npmjs.com/package/@mintelligence/eve-appointment) on their own, with no LINE or eve dependency.
 
 - **Free times:**
   - `computeAvailableSlots` and `mergeSlotResults` work out free start times from opening hours, a slot step, lead time, a booking window and busy intervals. No network.
@@ -15,13 +15,13 @@ The booking rules of [`@eve-appointment-extension/eve`](https://www.npmjs.com/pa
   - `createBooking` writes the event with an ID made from the calendar and the start time, so a retried request never books twice.
 
 ```bash
-npm install @eve-appointment-extension/core
+npm install @mintelligence/eve-appointment-core
 ```
 
 The library never reads `process.env`. Give it the Google service account, the shop's calendar and the Sheet once, before anything else runs:
 
 ```ts
-import { configureAppointments, getConfig } from "@eve-appointment-extension/core";
+import { configureAppointments, getConfig } from "@mintelligence/eve-appointment-core";
 
 configureAppointments({
   google: {
