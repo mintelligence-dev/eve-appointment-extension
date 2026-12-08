@@ -26,7 +26,7 @@ Deploy your own copy of the example agent. The button asks for your LINE channel
 |---|---|---|
 | [`packages/eve`](packages/eve) | The eve extension: a LINE channel, the four booking tools, the booking instructions and the Flex cards (pick a person, pick a time, booking summary) | `npm install @mintelligence/eve-appointment`, then mount it ([Quick start](#quick-start-add-it-to-your-agent)) |
 | [`packages/core`](packages/core) | The booking rules on their own, with no LINE or eve dependency: free-slot maths, Thai public holidays, shop data from a Google Sheet, staff calendars and booking checks | `npm install @mintelligence/eve-appointment-core` |
-| [`examples/appointment-agent`](examples/appointment-agent) | A ready-made booking agent built on the extension: persona, model choice and settings from environment variables | [Deploy your own copy](#deploy-the-example-agent) |
+| [`examples/appointment-agent`](examples/appointment-agent) | A ready-made booking agent built on the extension: persona, model choice and settings from environment variables. [What each file does and how a message flows](examples/appointment-agent/README.md) | [Deploy your own copy](#deploy-the-example-agent) |
 | [`templates/`](templates) | The shop-data Sheet template | [Set up shop data](#set-up-shop-data-google-sheet) |
 | [`docs/`](docs) | Step-by-step guides, in English (`*.md`) and Thai (`*.th.md`) | Linked from each section below |
 
@@ -142,6 +142,8 @@ Any event not marked **Free** blocks that time, so you can block a lunch break w
 4. Set `CONFIG_SHEET_ID` to the ID in the Sheet's URL and **Redeploy** once. After that, edits to the Sheet apply within 1 minute.
 
 ## The example agent
+
+[`examples/appointment-agent/README.md`](examples/appointment-agent/README.md) explains each file in the folder, how one message flows from LINE to Google Calendar, and how to make it your own.
 
 ### Environment variables
 

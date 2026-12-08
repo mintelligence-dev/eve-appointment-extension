@@ -26,7 +26,7 @@
 |---|---|---|
 | [`packages/eve`](packages/eve) | eve extension: LINE channel, tool จองคิว 4 ตัว, คำสั่งขั้นตอนการจอง และการ์ด Flex (เลือกคน เลือกเวลา สรุปการจอง) | `npm install @mintelligence/eve-appointment` แล้ว mount ([เริ่มเร็ว](#เริ่มเร็ว-ใส่ลง-agent-ของคุณ)) |
 | [`packages/core`](packages/core) | กฎการจองล้วนๆ ไม่ผูกกับ LINE หรือ eve: คำนวณเวลาว่าง วันหยุดนักขัตฤกษ์ไทย ข้อมูลร้านจาก Google Sheet calendar ของผู้ให้บริการ และการตรวจก่อนจอง | `npm install @mintelligence/eve-appointment-core` |
-| [`examples/appointment-agent`](examples/appointment-agent) | agent รับนัดสำเร็จรูปที่สร้างบน extension: บทบาท การเลือกโมเดล และค่าตั้งจาก environment variables | [deploy เป็นของคุณเอง](#deploy-agent-ตัวอย่าง) |
+| [`examples/appointment-agent`](examples/appointment-agent) | agent รับนัดสำเร็จรูปที่สร้างบน extension: บทบาท การเลือกโมเดล และค่าตั้งจาก environment variables [แต่ละไฟล์ทำอะไร และข้อความเดินทางอย่างไร](examples/appointment-agent/README.th.md) | [deploy เป็นของคุณเอง](#deploy-agent-ตัวอย่าง) |
 | [`templates/`](templates) | template ข้อมูลร้านสำหรับทำ Google Sheet | [ตั้งค่าข้อมูลร้าน](#ตั้งค่าข้อมูลร้าน-google-sheet) |
 | [`docs/`](docs) | คู่มือทีละขั้น ภาษาอังกฤษ (`*.md`) และไทย (`*.th.md`) | มีลิงก์ในแต่ละหัวข้อด้านล่าง |
 
@@ -142,6 +142,8 @@ event ที่ไม่ได้ตั้งเป็น **ว่าง** จ�
 4. ใส่ `CONFIG_SHEET_ID` เป็น ID ใน URL ของ Sheet แล้ว **Redeploy** ครั้งเดียว หลังจากนั้นแก้ Sheet แล้วมีผลภายใน 1 นาที
 
 ## agent ตัวอย่าง
+
+[`examples/appointment-agent/README.th.md`](examples/appointment-agent/README.th.md) อธิบายแต่ละไฟล์ในโฟลเดอร์ ข้อความหนึ่งข้อความเดินทางจาก LINE ไปถึง Google Calendar อย่างไร และวิธีปรับเป็นของคุณเอง
 
 ### Environment variables
 
