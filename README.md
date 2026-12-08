@@ -33,7 +33,7 @@ Deploy your own copy of the example agent. The button asks for your LINE channel
 ## How it works
 
 ```
-customer ── LINE ──▶ /eve/v1/line ── adapter: signature check · drops redelivered events
+customer ── LINE ──▶ /eve/v1/line ── eve channel: signature check · redelivered events dropped · state in the session
                           │
                           ├─ card buttons (pick a person / a time / confirm) ──▶ passed to the agent as the customer's answer
                           │
@@ -57,7 +57,7 @@ customer ◀── answer + Flex card (reply) ◀──────────�
 
 | Rule | How it is enforced |
 |---|---|
-| Forged webhooks are rejected | The adapter checks `x-line-signature` with `LINE_CHANNEL_SECRET`. Events LINE redelivers are dropped by `webhookEventId`. |
+| Forged webhooks are rejected | The channel checks `x-line-signature` with `LINE_CHANNEL_SECRET`. Events LINE redelivers are dropped by eve, keyed on `webhookEventId` (`idempotencyKey`), and a redelivered "start over" is ignored. |
 | The agent never invents free times or a booking | Free times come only from `get_available_slots`. If a tool answers `ok: false`, the agent says it cannot check the schedule and gives the shop's contact. It never says "booked" before `book_appointment` returns `ok: true` (rules in `packages/eve/extension/instructions/1-booking.md`). |
 | Nothing is booked without the customer's confirmation | `review_booking` writes nothing. `book_appointment` runs after the customer confirms, and checks the time again, because someone else may have taken it in between. |
 | One time slot never becomes two bookings | The event id is derived from the calendar and the start time, so Google refuses a second booking at the same time (409). The same customer retrying gets their existing booking back; anyone else gets "slot taken" and other times. |
@@ -111,7 +111,7 @@ The CLI way, and what to check afterwards, is in [docs/deploy.md](docs/deploy.md
 
 | Variable | What it is | Where to get it |
 |---|---|---|
-| `LINE_CHANNEL_SECRET` | Verifies webhook signatures. **Required, or the app does not start** | LINE Developers Console → channel → Basic settings → **Channel secret** |
+| `LINE_CHANNEL_SECRET` | Verifies webhook signatures. **Required**: without the LINE values the webhook answers 503 | LINE Developers Console → channel → Basic settings → **Channel secret** |
 | `LINE_CHANNEL_ACCESS_TOKEN` | Token for sending LINE messages. **Required** | LINE Developers Console → channel → Messaging API → **Channel access token (long-lived)** → Issue |
 | `AI_GATEWAY_API_KEY` | The model key. Give it a spending limit | Vercel → **AI Gateway** → API Keys → Create key, then set a budget ([model selection](docs/configuration.md#model-selection)) |
 | `GOOGLE_CLIENT_EMAIL` | The service account that reads the Sheet and writes the calendar | `client_email` in the service account's JSON key ([Set up Google Calendar](#set-up-google-calendar)) |
@@ -145,11 +145,11 @@ Any event not marked **Free** blocks that time, so you can block a lunch break w
 
 ### Environment variables
 
-Every variable is described in [`.env.example`](examples/appointment-agent/.env.example) and [docs/configuration.md](docs/configuration.md). **Never commit `.env.local` or real values.** Required: `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN` (without them the app does not start, even for terminal-only testing), and a model key: `AI_GATEWAY_API_KEY`. For a real calendar: `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_CALENDAR_ID` (or the older `GOOGLE_SERVICE_ACCOUNT_KEY`, the whole JSON on one line). For your own shop: `CONFIG_SHEET_ID`. Optional: `AI_MODEL`, any `provider/model` id in the AI Gateway catalog. Changes in Vercel take effect after a **Redeploy**.
+Every variable is described in [`.env.example`](examples/appointment-agent/.env.example) and [docs/configuration.md](docs/configuration.md). **Never commit `.env.local` or real values.** Required: `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN` (without them the webhook answers 503; the rest of the agent still runs), and a model key: `AI_GATEWAY_API_KEY`. For a real calendar: `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_CALENDAR_ID` (or the older `GOOGLE_SERVICE_ACCOUNT_KEY`, the whole JSON on one line). For your own shop: `CONFIG_SHEET_ID`. Optional: `AI_MODEL`, any `provider/model` id in the AI Gateway catalog. Changes in Vercel take effect after a **Redeploy**.
 
 ### Costs
 
-**LINE:** replies are free; pushes count against the LINE Official Account plan's monthly quota. Chat state lives in memory, so when a reply lands on a different serverless instance than the one that kept the reply token, it goes out as a push.
+**LINE:** replies are free; pushes count against the LINE Official Account plan's monthly quota. The reply token is kept in the eve session, so any serverless instance can still answer for free within about 50 seconds; an answer that takes longer goes out as a push.
 
 **Model:** billed per token through [AI Gateway](https://vercel.com/docs/ai-gateway/pricing) at the provider's list price; **not yet measured from live use**. Set a budget on the key as the hard spending cap.
 
@@ -203,12 +203,11 @@ templates/                       the shop-data Sheet template
 docs/                            setup guides (English *.md · Thai *.th.md)
 ```
 
-Built with [eve](https://eve.dev) · Vercel AI SDK 7 and AI Gateway · Vercel [Chat SDK](https://chat-sdk.dev) 4 with [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · LINE Messaging API · Google Calendar and Sheets APIs · Zod 4 · TypeScript 7.
+Built with [eve](https://eve.dev) · Vercel AI SDK 7 and AI Gateway · an eve channel (`defineChannel`) with [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · LINE Messaging API · Google Calendar and Sheets APIs · Zod 4 · TypeScript 7.
 
 ## Limits
 
 - **Made-up data only.** Messages pass through the model provider (PDPA).
-- **Chat state lives in memory** and is lost on restart or a cold start. Production needs durable state (Redis/Upstash) for reply tokens and handled event IDs.
 - **One booking at a time per calendar.** Any event not marked Free blocks that time.
 - **Cancel or move a booking in the doctor/staff member's own calendar.** Edits in the combined calendar do not sync back, and the agent cannot cancel or move bookings yet.
 - **Automated tests cover the free-slot maths in `packages/core` only.** The LINE channel and the tools are checked by hand.

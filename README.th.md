@@ -33,7 +33,7 @@
 ## ทำงานอย่างไร
 
 ```
-ลูกค้า ── LINE ──▶ /eve/v1/line ── adapter: ตรวจลายเซ็น · ทิ้ง event ที่ LINE ส่งซ้ำ
+ลูกค้า ── LINE ──▶ /eve/v1/line ── eve channel: ตรวจลายเซ็น · ทิ้ง event ที่ส่งซ้ำ · state อยู่ใน session
                         │
                         ├─ ปุ่มบนการ์ด (เลือกคน / เลือกเวลา / ยืนยัน) ──▶ ส่งเข้า agent เป็นคำตอบของลูกค้า
                         │
@@ -57,7 +57,7 @@
 
 | กฎ | บังคับอย่างไร |
 |---|---|
-| webhook ปลอมถูกปฏิเสธ | adapter ตรวจ `x-line-signature` ด้วย `LINE_CHANNEL_SECRET` และทิ้ง event ที่ LINE ส่งซ้ำด้วย `webhookEventId` |
+| webhook ปลอมถูกปฏิเสธ | channel ตรวจ `x-line-signature` ด้วย `LINE_CHANNEL_SECRET` eve ทิ้ง event ที่ LINE ส่งซ้ำโดยใช้ `webhookEventId` เป็น `idempotencyKey` และไม่ทำคำสั่ง "เริ่มใหม่" ที่ถูกส่งซ้ำ |
 | agent ไม่แต่งเวลาว่างหรือการจองขึ้นเอง | เวลาว่างมาจาก `get_available_slots` เท่านั้น ถ้า tool ตอบ `ok: false` agent จะบอกว่ายังตรวจตารางไม่ได้และให้ช่องทางติดต่อร้าน และไม่บอกว่า "จองแล้ว" จนกว่า `book_appointment` ตอบ `ok: true` (กฎอยู่ใน `packages/eve/extension/instructions/1-booking.md`) |
 | ไม่จองถ้าลูกค้ายังไม่ยืนยัน | `review_booking` ไม่เขียนอะไรเลย `book_appointment` ทำงานหลังลูกค้ายืนยัน และตรวจเวลาซ้ำ เพราะอาจมีคนจองตัดหน้าระหว่างนั้น |
 | เวลาเดียวไม่กลายเป็น 2 การจอง | id ของ event คำนวณจาก calendar + เวลาเริ่ม Google จึงปฏิเสธการจองที่สองในเวลาเดียวกัน (409) ลูกค้าคนเดิมที่ลองซ้ำได้การจองเดิมคืน คนอื่นได้ "เวลานี้ถูกจองแล้ว" พร้อมเวลาอื่น |
@@ -111,7 +111,7 @@ agent จะได้ channel `appointment__line` (webhook ที่ `/eve/v1/li
 
 | ตัวแปร | คืออะไร | เอามาจากไหน |
 |---|---|---|
-| `LINE_CHANNEL_SECRET` | ตรวจลายเซ็น webhook **จำเป็น ไม่งั้นแอปไม่ขึ้น** | LINE Developers Console → channel → Basic settings → **Channel secret** |
+| `LINE_CHANNEL_SECRET` | ตรวจลายเซ็น webhook **จำเป็น** ถ้าไม่มีค่า LINE webhook จะตอบ 503 | LINE Developers Console → channel → Basic settings → **Channel secret** |
 | `LINE_CHANNEL_ACCESS_TOKEN` | token สำหรับส่งข้อความ LINE **จำเป็น** | LINE Developers Console → channel → Messaging API → **Channel access token (long-lived)** → Issue |
 | `AI_GATEWAY_API_KEY` | key ของโมเดล ควรตั้งงบไว้ | Vercel → **AI Gateway** → API Keys → Create key แล้วตั้ง budget ([การเลือกโมเดล](docs/configuration.th.md#การเลือกโมเดล)) |
 | `GOOGLE_CLIENT_EMAIL` | service account ที่อ่าน Sheet และเขียน calendar | `client_email` ในไฟล์ JSON key ของ service account ([ตั้งค่า Google Calendar](#ตั้งค่า-google-calendar)) |
@@ -145,11 +145,11 @@ event ที่ไม่ได้ตั้งเป็น **ว่าง** จ�
 
 ### Environment variables
 
-ทุกตัวแปรอธิบายไว้ใน [`.env.example`](examples/appointment-agent/.env.example) และ [docs/configuration.th.md](docs/configuration.th.md) **ห้าม commit `.env.local` หรือค่าจริง** จำเป็น: `LINE_CHANNEL_SECRET` และ `LINE_CHANNEL_ACCESS_TOKEN` (ไม่มีแอปไม่ขึ้น แม้เทสใน terminal อย่างเดียว) และ key ของโมเดล: `AI_GATEWAY_API_KEY` ถ้าจะจองลงปฏิทินจริง: `GOOGLE_CLIENT_EMAIL` `GOOGLE_PRIVATE_KEY` และ `GOOGLE_CALENDAR_ID` (หรือแบบเดิม `GOOGLE_SERVICE_ACCOUNT_KEY` คือ JSON ทั้งไฟล์ในบรรทัดเดียว) ถ้าจะใช้ข้อมูลร้านเอง: `CONFIG_SHEET_ID` ไม่บังคับ: `AI_MODEL` เป็น id แบบ `provider/model` ที่มีใน AI Gateway แก้ค่าใน Vercel แล้วต้อง **Redeploy** ถึงจะมีผล
+ทุกตัวแปรอธิบายไว้ใน [`.env.example`](examples/appointment-agent/.env.example) และ [docs/configuration.th.md](docs/configuration.th.md) **ห้าม commit `.env.local` หรือค่าจริง** จำเป็น: `LINE_CHANNEL_SECRET` และ `LINE_CHANNEL_ACCESS_TOKEN` (ถ้าไม่มี webhook จะตอบ 503 แต่ส่วนอื่นของ agent ยังรันได้) และ key ของโมเดล: `AI_GATEWAY_API_KEY` ถ้าจะจองลงปฏิทินจริง: `GOOGLE_CLIENT_EMAIL` `GOOGLE_PRIVATE_KEY` และ `GOOGLE_CALENDAR_ID` (หรือแบบเดิม `GOOGLE_SERVICE_ACCOUNT_KEY` คือ JSON ทั้งไฟล์ในบรรทัดเดียว) ถ้าจะใช้ข้อมูลร้านเอง: `CONFIG_SHEET_ID` ไม่บังคับ: `AI_MODEL` เป็น id แบบ `provider/model` ที่มีใน AI Gateway แก้ค่าใน Vercel แล้วต้อง **Redeploy** ถึงจะมีผล
 
 ### ค่าใช้จ่าย
 
-**LINE:** reply ฟรี push นับโควตารายเดือนของแพ็กเกจ LINE Official Account state ของแชทเก็บใน memory ถ้าคำตอบไปออกที่ serverless instance อื่นที่ไม่มี reply token จะส่งเป็น push แทน
+**LINE:** reply ฟรี push นับโควตารายเดือนของแพ็กเกจ LINE Official Account reply token เก็บใน session ของ eve ทุก serverless instance จึงตอบแบบฟรีได้ภายในราว 50 วินาที ถ้าคำตอบช้ากว่านั้นจะส่งเป็น push แทน
 
 **โมเดล:** คิดตาม token ผ่าน [AI Gateway](https://vercel.com/docs/ai-gateway/pricing) ตามราคาของ provider **ยังไม่ได้วัดจากการใช้งานจริง** ตั้ง budget ของ key ไว้เป็นเพดานค่าใช้จ่าย
 
@@ -203,12 +203,11 @@ templates/                       template ข้อมูลร้านสำ�
 docs/                            คู่มือตั้งค่า (อังกฤษ *.md · ไทย *.th.md)
 ```
 
-สร้างด้วย [eve](https://eve.dev) · Vercel AI SDK 7 และ AI Gateway · Vercel [Chat SDK](https://chat-sdk.dev) 4 กับ [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · LINE Messaging API · Google Calendar และ Sheets API · Zod 4 · TypeScript 7
+สร้างด้วย [eve](https://eve.dev) · Vercel AI SDK 7 และ AI Gateway · eve channel (`defineChannel`) กับ [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · LINE Messaging API · Google Calendar และ Sheets API · Zod 4 · TypeScript 7
 
 ## ข้อจำกัด
 
 - **ใช้ข้อมูลสมมติเท่านั้น** ข้อความวิ่งผ่าน provider ของโมเดล (PDPA)
-- **state ของแชทเก็บใน memory** หายเมื่อ restart หรือ cold start ถ้าใช้จริงต้องมี state ถาวร (Redis/Upstash) สำหรับ reply token และ event ที่จัดการแล้ว
 - **1 calendar รับได้ 1 การจองต่อเวลา** event ที่ไม่ได้ตั้งเป็นว่างจะกันเวลานั้น
 - **ยกเลิกหรือเลื่อนนัดใน calendar ของหมอ/พนักงานคนนั้น** การแก้ใน calendar รวมไม่ sync กลับ และ agent ยังยกเลิกหรือเลื่อนนัดให้ไม่ได้
 - **test อัตโนมัติครอบแค่การคำนวณเวลาว่างใน `packages/core`** LINE channel และ tool ตรวจด้วยมือ

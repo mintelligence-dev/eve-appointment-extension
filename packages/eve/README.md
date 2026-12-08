@@ -26,13 +26,13 @@ export default appointment({
 });
 ```
 
-Set `LINE_CHANNEL_ACCESS_TOKEN` and `LINE_CHANNEL_SECRET` in the agent's environment; the adapter reads them. Point the LINE channel's webhook at `https://<deployment>/eve/v1/line`.
+Set `LINE_CHANNEL_ACCESS_TOKEN` and `LINE_CHANNEL_SECRET` in the agent's environment; the channel reads them on each webhook and answers 503 without them. Point the LINE channel's webhook at `https://<deployment>/eve/v1/line`.
 
 The file name is the prefix. Mounted as `appointment.ts`, the agent gets:
 
 | Contribution | Name | What it does |
 |---|---|---|
-| Channel | `appointment__line` | LINE webhook at `/eve/v1/line`. Shows the card for the last tool under the agent's reply, turns taps on the cards into messages to the agent, and clears the chat when the customer types "เริ่มใหม่". |
+| Channel | `appointment__line` | LINE webhook at `/eve/v1/line`. Shows the card for the last tool under the agent's reply, turns taps on the cards into messages to the agent, and clears the chat when the customer types "เริ่มใหม่". An eve channel (`defineChannel`): the reply token and the waiting card live in the eve session, and redelivered webhooks are dropped by `idempotencyKey`, so it needs no Redis. |
 | Tool | `appointment__list_staff` | Doctors or staff who offer a service; a pick-a-person card when the customer should choose. |
 | Tool | `appointment__get_available_slots` | Free start times from Google Calendar, with closed days and special hours; a pick-a-time card. |
 | Tool | `appointment__review_booking` | Checks the details and that the time is still free, without booking; a summary card with a confirm button. |
@@ -49,13 +49,12 @@ Turn off eve's optional default tools in `agent/agent.ts` (`defaultTools: false`
 | `google.serviceAccountKey` | none | The whole JSON key on one line, used when the two above are empty. |
 | `calendarId` | none | The shop's calendar. Without a staff list, bookings go here; with one, it gets a copy of each booking. |
 | `configSheetId` | none | The Google Sheet with the shop's data. Empty or `demo` uses a made-up clinic. |
-| `botName` | `ผู้ช่วยนัดหมาย` | The bot's name in Chat SDK. |
+| `botName` | `ผู้ช่วยนัดหมาย` | No longer used since 0.2.0; kept so existing mounts still parse. |
 
 Every Google setting is optional, so the agent starts without them and tells customers it can't check the calendar yet. Share the calendars with the service account ("Make changes to events") and the Sheet with it as Viewer.
 
 ## Known limits
 
-- Chat SDK state lives in memory and is lost on a cold start: reply tokens, handled webhook IDs and the "start over" command's session list.
 - One booking at a time per calendar. Any event not marked Free blocks that time.
 - Cancel or move a booking in the doctor's or staff member's own calendar. The shop's combined calendar is only a copy.
 
