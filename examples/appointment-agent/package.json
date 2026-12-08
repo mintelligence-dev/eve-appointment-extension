@@ -1,0 +1,33 @@
+{
+  "name": "appointment-agent",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#*": "./agent/*",
+    "#evals/*": "./evals/*"
+  },
+  "scripts": {
+    "build": "npm --prefix ../.. run build:core && eve build",
+    "deploy": "eve deploy",
+    "dev": "npm --prefix ../.. run build:core && eve dev",
+    "eval": "eve eval",
+    "start": "eve start",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@mintelligence/eve-appointment": "0.1.0",
+    "@mintelligence/chat-adapter-line": "^0.3.0",
+    "@vercel/connect": "2.9.6",
+    "ai": "^7.0.185",
+    "chat": "^4.45.0",
+    "eve": "1.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.x",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

@@ -15,7 +15,7 @@ The rules below are the point of the project. A change that weakens one will be 
 - The agent offers only times that `get_available_slots` read from the calendar. The model never makes up a free time.
 - Nothing is booked until the customer confirms the summary card, and `book_appointment` checks the calendar again before it writes.
 - The agent asks only for a nickname and a phone number. It never asks for an ID card number or an address.
-- Shop details come from the Google Sheet, not from code: the instructions in `agent/` and `packages/eve/` stay the same for every business.
+- Shop details come from the Google Sheet, not from code: the instructions in `examples/appointment-agent/agent/` and `packages/eve/` stay the same for every business.
 - The agent never quotes prices or promotions.
 - Test and sample data are made up. Do not add real names, phone numbers, calendars or customer messages.
 
@@ -34,7 +34,7 @@ npm test
 |---|---|
 | `packages/core` | `@mintelligence/eve-appointment-core`: free slots, holidays, shop data, staff calendars and booking checks. No eve or LINE dependency. Tests are in `packages/core/test`. |
 | `packages/eve` | `@mintelligence/eve-appointment`: the eve extension with the LINE channel, the booking tools, the instructions and the cards |
-| `agent/` | The agent the Deploy button installs: persona, model choice, and the mount in `agent/extensions/appointment.ts` |
+| `examples/appointment-agent` | The example agent the Deploy button installs: persona, model choice, `appointment.config.ts` (settings from environment variables) and the mount in `agent/extensions/appointment.ts` |
 | `docs/` | Setup guides, in English (`*.md`) and Thai (`*.th.md`) |
 | `templates/` | The shop-data Sheet template |
 

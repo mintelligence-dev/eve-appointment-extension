@@ -20,7 +20,7 @@
 
 ติดตั้งเป็นของคุณเอง ปุ่มจะถาม LINE channel, Service Account และ calendar ของ Google และ key ของ AI ([ทีละขั้น](docs/deploy.th.md)):
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension&project-name=clinic-appointment&repository-name=clinic-appointment&env=LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN,GOOGLE_CLIENT_EMAIL,GOOGLE_PRIVATE_KEY,GOOGLE_CALENDAR_ID,CONFIG_SHEET_ID,AI_PROVIDER,AI_API_KEY&envDefaults=%7B%22CONFIG_SHEET_ID%22%3A%22demo%22%2C%22AI_PROVIDER%22%3A%22anthropic%22%7D&envDescription=LINE%20Messaging%20API%20credentials%2C%20Google%20service%20account%2C%20Google%20Calendar%20ID%2C%20shop-data%20Google%20Sheet%20ID%20%28or%20demo%29%2C%20and%20an%20AI%20key.%20AI_PROVIDER%20is%20anthropic%2C%20openai%20or%20gateway.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension%2Fblob%2Fmain%2Fdocs%2Fconfiguration.md)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension&root-directory=examples%2Fappointment-agent&project-name=clinic-appointment&repository-name=clinic-appointment&env=LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN,GOOGLE_CLIENT_EMAIL,GOOGLE_PRIVATE_KEY,GOOGLE_CALENDAR_ID,CONFIG_SHEET_ID,AI_PROVIDER,AI_API_KEY&envDefaults=%7B%22CONFIG_SHEET_ID%22%3A%22demo%22%2C%22AI_PROVIDER%22%3A%22anthropic%22%7D&envDescription=LINE%20Messaging%20API%20credentials%2C%20Google%20service%20account%2C%20Google%20Calendar%20ID%2C%20shop-data%20Google%20Sheet%20ID%20%28or%20demo%29%2C%20and%20an%20AI%20key.%20AI_PROVIDER%20is%20anthropic%2C%20openai%20or%20gateway.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension%2Fblob%2Fmain%2Fdocs%2Fconfiguration.md)
 
 ## ทำอะไรได้
 
@@ -57,11 +57,11 @@ README นี้สรุปไว้สั้นๆ รายละเอีย
 
 ```bash
 npm install
-cp .env.example .env.local       # ใส่ LINE_CHANNEL_SECRET และ LINE_CHANNEL_ACCESS_TOKEN
+cp examples/appointment-agent/.env.example examples/appointment-agent/.env.local # ใส่ LINE_CHANNEL_SECRET และ LINE_CHANNEL_ACCESS_TOKEN
 npm run dev                      # dev server ที่ http://127.0.0.1:2000
 ```
 
-- **ครั้งแรกที่ไม่มี key ของโมเดล:** พิมพ์ `/login` ใน TUI → เลือก **ChatGPT Subscription** → login ในเบราว์เซอร์ แล้วคุยกับ agent ใน terminal ได้เลย eve reload เองเมื่อแก้ไฟล์ใน `agent/` หรือ `packages/`
+- **ครั้งแรกที่ไม่มี key ของโมเดล:** พิมพ์ `/login` ใน TUI → เลือก **ChatGPT Subscription** → login ในเบราว์เซอร์ แล้วคุยกับ agent ใน terminal ได้เลย eve reload เองเมื่อแก้ไฟล์ใน `examples/appointment-agent/agent/` หรือ `packages/`
 - **คุยผ่าน LINE:** เปิดท่อด้วย `cloudflared tunnel --url http://localhost:2000` แล้วตั้ง Webhook URL เป็น `<URL>/eve/v1/line` ดู[ตั้งค่า LINE](docs/line.th.md)
 - **จองลงปฏิทินจริง:** ใส่ `GOOGLE_CLIENT_EMAIL` `GOOGLE_PRIVATE_KEY` และ `GOOGLE_CALENDAR_ID` ดู[ตั้งค่า Google Calendar](docs/google-calendar.th.md) ถ้าไม่ใส่ agent ยังรันได้แต่จะบอกลูกค้าว่ายังตรวจสอบตารางไม่ได้
 - **ข้อมูลร้านของคุณเอง:** ใส่ `CONFIG_SHEET_ID` ดู[ตั้งค่าข้อมูลร้าน](docs/google-sheet.th.md) ถ้าไม่ใส่จะใช้ "คลินิกทำหน้า" (คลินิกสมมติ)
@@ -87,7 +87,7 @@ npm run dev                      # dev server ที่ http://127.0.0.1:2000
 | `npm run typecheck` | build แพ็กเกจแล้วตรวจ type ทั้งหมดด้วย `tsc` |
 | `npm test` | รัน unit test (คำนวณเวลาว่าง ไม่ต้องมี key) |
 | `npm run build` | build `core` แล้ว build agent กับ extension ด้วย eve |
-| `npx eve deploy --non-interactive --yes` | deploy ขึ้น Vercel ดู [docs/deploy.th.md](docs/deploy.th.md) |
+| `cd examples/appointment-agent && npx eve deploy --non-interactive --yes` | deploy ขึ้น Vercel ดู [docs/deploy.th.md](docs/deploy.th.md) |
 
 ## ใช้กับ eve agent ของคุณเอง
 
@@ -116,11 +116,6 @@ agent จะได้ช่องทาง LINE ที่ `/eve/v1/line`, tool �
 ## โครงสร้างโปรเจกต์
 
 ```
-agent/                            # agent ที่ปุ่ม Deploy ติดตั้งให้
-├── agent.ts                      # เลือกโมเดลจาก key ที่มี
-├── instructions.md               # บทบาทและวิธีพูด
-├── channels/eve.ts               # HTTP session API ของ eve + TUI
-└── extensions/appointment.ts     # mount extension ด้วย environment variables
 packages/
 ├── core/                         # @mintelligence/eve-appointment-core: กฎการจอง ไม่ผูกกับ eve หรือ LINE
 │   ├── src/
@@ -141,6 +136,14 @@ packages/
         ├── channels/line.ts      # ช่องทาง LINE ผ่าน Chat SDK → webhook /eve/v1/line
         ├── tools/                # list_staff · get_available_slots · review_booking · book_appointment
         └── lib/*-flex.ts         # การ์ด LINE: เลือกคน / เลือกเวลา / สรุปการจอง
+examples/
+└── appointment-agent/            # agent ตัวอย่างที่ปุ่ม Deploy ติดตั้งให้ (root directory บน Vercel)
+    ├── appointment.config.ts     # ค่าตั้งของ extension อ่านจาก environment variables
+    └── agent/
+        ├── agent.ts              # เลือกโมเดลจาก key ที่มี
+        ├── instructions.md       # บทบาทและวิธีพูด
+        ├── channels/eve.ts       # HTTP session API ของ eve + TUI
+        └── extensions/appointment.ts  # mount extension ด้วย appointment.config.ts
 docs/                             # คู่มือตั้งค่า (อังกฤษ *.md · ไทย *.th.md)
 templates/
 └── business-config-template.xlsx # template ข้อมูลร้านสำหรับอัปโหลดเป็น Google Sheet
