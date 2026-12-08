@@ -46,7 +46,7 @@ Message the OA from LINE on your phone. The agent replies (a little slower than 
 ### About the tunnel
 
 - **The URL changes every time you restart cloudflared.** Update the Webhook URL in LINE and click Verify again (restarting only `npm run dev` keeps the URL).
-- **Close the tunnel when you are done testing** (Ctrl+C or `pkill cloudflared`). While it is open, anyone who knows the URL can call `/eve/v1/session` and talk to the agent, because `localDev()` in `agent/channels/eve.ts` accepts every request while `eve dev` runs. `/eve/v1/line` is safe because it checks signatures.
+- **Close the tunnel when you are done testing** (Ctrl+C or `pkill cloudflared`). While it is open, anyone who knows the URL can call `/eve/v1/session` and talk to the agent, because `localDev()` in `examples/appointment-agent/agent/channels/eve.ts` accepts every request while `eve dev` runs. `/eve/v1/line` is safe because it checks signatures.
 - Quick tunnels have no uptime guarantee. Use them for testing only, not production.
 
 ### Troubleshooting

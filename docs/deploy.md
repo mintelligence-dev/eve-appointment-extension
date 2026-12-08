@@ -7,6 +7,7 @@
 **Option 2: CLI from this machine**
 
 ```bash
+cd examples/appointment-agent
 npx eve link --non-interactive --project clinic-appointment
 # add the secrets one by one (you are prompted for each value; never type it in the command)
 npx vercel env add LINE_CHANNEL_SECRET production

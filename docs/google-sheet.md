@@ -36,7 +36,7 @@ Locally, put it in `.env.local` and restart `npm run dev`. On Vercel, add it in 
 - The agent sees Sheet edits within **1 minute** (cached so the Sheet is not called on every message), and uses the new values right away, even in a chat where it already answered with the old ones.
 - If a value is wrong, e.g. closing time before opening time or `minutes` not a number, the agent keeps using the last valid values and logs the reason with the row number, e.g. `services แถว 4 (minutes): ต้องเป็นตัวเลข (จำนวนนาที)` (row 4: must be a number of minutes).
 - If `CONFIG_SHEET_ID` is set but the Sheet cannot be read on the first load, the agent tells customers the system is temporarily unavailable (it does not fall back to the made-up clinic, which would offer services the shop does not have).
-- The persona and shared rules (e.g. never invent free times) live in `agent/instructions.md` (persona) and `packages/eve/extension/instructions/1-booking.md` (booking rules) and work for any business. The shop data is built from the Sheet every turn.
+- The persona and shared rules (e.g. never invent free times) live in `examples/appointment-agent/agent/instructions.md` (persona) and `packages/eve/extension/instructions/1-booking.md` (booking rules) and work for any business. The shop data is built from the Sheet every turn.
 
 ### Doctors and staff (`staff` tab)
 

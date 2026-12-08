@@ -8,6 +8,7 @@
 **วิธีที่ 2: CLI จากเครื่องนี้**
 
 ```bash
+cd examples/appointment-agent
 npx eve link --non-interactive --project clinic-appointment
 # ใส่ secret ทีละตัว (ระบบจะถามค่า ไม่ต้องพิมพ์ค่าในคำสั่ง)
 npx vercel env add LINE_CHANNEL_SECRET production

@@ -20,7 +20,7 @@ Use it in one of two ways: deploy the ready-made agent in this repository with t
 
 Deploy your own copy. The button asks for your LINE channel, Google service account and calendar, and an AI key ([step by step](docs/deploy.md)):
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension&project-name=clinic-appointment&repository-name=clinic-appointment&env=LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN,GOOGLE_CLIENT_EMAIL,GOOGLE_PRIVATE_KEY,GOOGLE_CALENDAR_ID,CONFIG_SHEET_ID,AI_PROVIDER,AI_API_KEY&envDefaults=%7B%22CONFIG_SHEET_ID%22%3A%22demo%22%2C%22AI_PROVIDER%22%3A%22anthropic%22%7D&envDescription=LINE%20Messaging%20API%20credentials%2C%20Google%20service%20account%2C%20Google%20Calendar%20ID%2C%20shop-data%20Google%20Sheet%20ID%20%28or%20demo%29%2C%20and%20an%20AI%20key.%20AI_PROVIDER%20is%20anthropic%2C%20openai%20or%20gateway.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension%2Fblob%2Fmain%2Fdocs%2Fconfiguration.md)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension&root-directory=examples%2Fappointment-agent&project-name=clinic-appointment&repository-name=clinic-appointment&env=LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN,GOOGLE_CLIENT_EMAIL,GOOGLE_PRIVATE_KEY,GOOGLE_CALENDAR_ID,CONFIG_SHEET_ID,AI_PROVIDER,AI_API_KEY&envDefaults=%7B%22CONFIG_SHEET_ID%22%3A%22demo%22%2C%22AI_PROVIDER%22%3A%22anthropic%22%7D&envDescription=LINE%20Messaging%20API%20credentials%2C%20Google%20service%20account%2C%20Google%20Calendar%20ID%2C%20shop-data%20Google%20Sheet%20ID%20%28or%20demo%29%2C%20and%20an%20AI%20key.%20AI_PROVIDER%20is%20anthropic%2C%20openai%20or%20gateway.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension%2Fblob%2Fmain%2Fdocs%2Fconfiguration.md)
 
 ## What it does
 
@@ -57,11 +57,11 @@ Each guide has an English page and a Thai page (`*.th.md`). This file is a summa
 
 ```bash
 npm install
-cp .env.example .env.local       # add LINE_CHANNEL_SECRET and LINE_CHANNEL_ACCESS_TOKEN
+cp examples/appointment-agent/.env.example examples/appointment-agent/.env.local # add LINE_CHANNEL_SECRET and LINE_CHANNEL_ACCESS_TOKEN
 npm run dev                      # dev server at http://127.0.0.1:2000
 ```
 
-- **First run without a model key:** type `/login` in the TUI → choose **ChatGPT Subscription** → log in in the browser, then chat with the agent in the terminal. eve reloads when files in `agent/` or `packages/` change.
+- **First run without a model key:** type `/login` in the TUI → choose **ChatGPT Subscription** → log in in the browser, then chat with the agent in the terminal. eve reloads when files in `examples/appointment-agent/agent/` or `packages/` change.
 - **Chat through LINE:** open a tunnel with `cloudflared tunnel --url http://localhost:2000` and set the Webhook URL to `<URL>/eve/v1/line`. See [LINE setup](docs/line.md).
 - **Book into a real calendar:** set `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_CALENDAR_ID`. See [Google Calendar setup](docs/google-calendar.md). Without them the agent still runs but tells customers it cannot check the schedule yet.
 - **Your own shop data:** set `CONFIG_SHEET_ID`. See [Shop data](docs/google-sheet.md). Without it the agent uses a made-up clinic, "คลินิกทำหน้า".
@@ -87,7 +87,7 @@ Every value is a secret. **Never commit them.** Where to find each value and how
 | `npm run typecheck` | Build the packages and type-check everything with `tsc` |
 | `npm test` | Run the unit tests (free-slot maths, no keys needed) |
 | `npm run build` | Build `core`, then the agent and extension with eve |
-| `npx eve deploy --non-interactive --yes` | Deploy to Vercel · see [docs/deploy.md](docs/deploy.md) |
+| `cd examples/appointment-agent && npx eve deploy --non-interactive --yes` | Deploy to Vercel · see [docs/deploy.md](docs/deploy.md) |
 
 ## Use it in your own eve agent
 
@@ -116,11 +116,6 @@ The agent gets the LINE channel at `/eve/v1/line`, the four booking tools (`appo
 ## Project layout
 
 ```
-agent/                            # the agent the Deploy button installs
-├── agent.ts                      # picks the model from the available API keys
-├── instructions.md               # persona and tone
-├── channels/eve.ts               # eve HTTP session API + TUI
-└── extensions/appointment.ts     # mounts the extension with the environment variables
 packages/
 ├── core/                         # @mintelligence/eve-appointment-core: booking rules, no eve or LINE
 │   ├── src/
@@ -141,6 +136,14 @@ packages/
         ├── channels/line.ts      # LINE channel via Chat SDK → webhook /eve/v1/line
         ├── tools/                # list_staff · get_available_slots · review_booking · book_appointment
         └── lib/*-flex.ts         # LINE cards: pick a person / pick a time / booking summary
+examples/
+└── appointment-agent/            # the example agent the Deploy button installs (Vercel root directory)
+    ├── appointment.config.ts     # extension settings, read from environment variables
+    └── agent/
+        ├── agent.ts              # picks the model from the available API keys
+        ├── instructions.md       # persona and tone
+        ├── channels/eve.ts       # eve HTTP session API + TUI
+        └── extensions/appointment.ts  # mounts the extension with appointment.config.ts
 docs/                             # setup guides (English *.md · Thai *.th.md)
 templates/
 └── business-config-template.xlsx # shop-data template to upload as a Google Sheet

@@ -2,39 +2,23 @@
   "name": "eve-appointment-extension",
   "version": "0.0.0",
   "private": true,
-  "description": "Workspace for @mintelligence/eve-appointment-core, @mintelligence/eve-appointment and the agent that the Deploy button installs.",
+  "description": "Workspace for @mintelligence/eve-appointment-core, @mintelligence/eve-appointment and the example appointment agent that the Deploy button installs.",
   "license": "MIT",
   "type": "module",
   "workspaces": [
     "packages/core",
-    "packages/eve"
+    "packages/eve",
+    "examples/appointment-agent"
   ],
-  "imports": {
-    "#*": "./agent/*",
-    "#evals/*": "./evals/*"
-  },
   "scripts": {
     "build:core": "npm run build -w @mintelligence/eve-appointment-core",
     "build:eve": "npm run build:core && npm run build -w @mintelligence/eve-appointment",
-    "build": "npm run build:core && eve build",
-    "deploy": "eve deploy",
-    "dev": "npm run build:core && eve dev",
-    "eval": "eve eval",
-    "start": "eve start",
+    "build": "npm run build:eve && npm run build -w appointment-agent",
+    "dev": "npm run dev -w appointment-agent",
     "test": "vitest run",
-    "typecheck": "npm run build:eve && npm run typecheck -w @mintelligence/eve-appointment-core && npm run typecheck -w @mintelligence/eve-appointment && tsc"
-  },
-  "dependencies": {
-    "@mintelligence/eve-appointment": "0.1.0",
-    "@mintelligence/chat-adapter-line": "^0.3.0",
-    "@vercel/connect": "2.9.6",
-    "ai": "^7.0.185",
-    "chat": "^4.45.0",
-    "eve": "1.5.0"
+    "typecheck": "npm run build:eve && npm run typecheck -w @mintelligence/eve-appointment-core && npm run typecheck -w @mintelligence/eve-appointment && npm run typecheck -w appointment-agent"
   },
   "devDependencies": {
-    "@types/node": "24.x",
-    "typescript": "7.0.2",
     "vitest": "^5.1.2"
   },
   "engines": {
