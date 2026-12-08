@@ -2,6 +2,7 @@
 // ใช้ผลลัพธ์จาก tool get_available_slots โดยตรง (ไม่ให้โมเดลสร้าง JSON เอง)
 // ปุ่มเวลาแต่ละปุ่มเป็น postback: กดแล้ว LINE ส่ง webhook กลับมา → line.ts → bot.onAction
 
+import { formatDate, t } from "./i18n";
 import { postbackData } from "./postback";
 
 export const SELECT_SLOT_ACTION = "select_slot";
@@ -26,6 +27,7 @@ export interface SlotPickerData {
   days: { date: string; weekday: string; times: string[] }[];
 }
 
+/** Thai date label; kept for code that imports it. The cards use `formatDate`, which follows `language`. */
 export function formatThaiDate(date: string, weekday: string): string {
   const [, m, d] = date.split("-").map(Number);
   return `${weekday} ${d} ${THAI_MONTHS[m - 1]}`;
@@ -74,8 +76,9 @@ export async function buildSlotPickerFlex(message: string, data: SlotPickerData)
   const shownDays = days.slice(0, MAX_DAYS);
   const truncated = days.length > MAX_DAYS || shownDays.some((d) => d.times.length > MAX_TIMES_PER_DAY);
 
+  const tx = t();
   const sections = await Promise.all(shownDays.map(async (day) => {
-    const dateLabel = formatThaiDate(day.date, day.weekday);
+    const dateLabel = formatDate(day.date);
     const times = day.times.slice(0, MAX_TIMES_PER_DAY);
     const rows = [];
     for (let i = 0; i < times.length; i += BUTTONS_PER_ROW) {
@@ -95,7 +98,7 @@ export async function buildSlotPickerFlex(message: string, data: SlotPickerData)
                 type: "postback",
                 label: time,
                 data: await postbackData(SELECT_SLOT_ACTION, encodeSlotValue(data.serviceId, data.staffId, day.date, time)),
-                displayText: `ขอจอง${data.service}${data.staffName ? ` กับ${data.staffName}` : ""} ${dateLabel} เวลา ${time} น.`,
+                displayText: tx.askSlot(data.service, data.staffName ? tx.with(data.staffName) : "", dateLabel, time),
               },
             })),
           )),
@@ -121,10 +124,10 @@ export async function buildSlotPickerFlex(message: string, data: SlotPickerData)
         backgroundColor: ACCENT,
         paddingAll: "md",
         contents: [
-          { type: "text", text: "เลือกเวลานัด", color: "#FFFFFF", weight: "bold", size: "md" },
+          { type: "text", text: tx.pickTime, color: "#FFFFFF", weight: "bold", size: "md" },
           {
             type: "text",
-            text: [data.service, `${data.durationMinutes} นาที`, data.staffName].filter(Boolean).join(" · "),
+            text: [data.service, tx.minutes(data.durationMinutes), data.staffName].filter(Boolean).join(" · "),
             color: "#FFFFFFCC",
             size: "xs",
             wrap: true,
@@ -139,7 +142,7 @@ export async function buildSlotPickerFlex(message: string, data: SlotPickerData)
           { type: "separator", margin: "lg" },
           ...daySections,
           ...(truncated
-            ? [{ type: "text", text: "ยังมีเวลาอื่นอีก พิมพ์บอกช่วงที่สะดวกได้เลยค่ะ", size: "xs", color: "#888888", margin: "lg", wrap: true }]
+            ? [{ type: "text", text: tx.moreTimes, size: "xs", color: "#888888", margin: "lg", wrap: true }]
             : []),
         ],
       },

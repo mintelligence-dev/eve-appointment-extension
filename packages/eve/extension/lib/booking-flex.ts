@@ -6,7 +6,8 @@
 import { postbackData } from "./postback";
 
 import type { BookingDetails } from "./core";
-import { encodeSlotValue, formatThaiDate } from "./slot-flex";
+import { formatDate, t } from "./i18n";
+import { encodeSlotValue } from "./slot-flex";
 
 export const CONFIRM_BOOKING_ACTION = "confirm_booking";
 export const CHANGE_BOOKING_ACTION = "change_booking";
@@ -28,13 +29,14 @@ function detailRow(label: string, value: string) {
 }
 
 function detailRows(d: BookingDetails) {
+  const tx = t();
   return [
-    detailRow("บริการ", `${d.service} (${d.durationMinutes} นาที)`),
-    ...(d.staffName ? [detailRow("ผู้ให้บริการ", d.staffName)] : []),
-    detailRow("วัน", formatThaiDate(d.date, d.weekday)),
-    detailRow("เวลา", `${d.time}–${d.endTime} น.`),
-    detailRow("ชื่อเล่น", d.nickname),
-    detailRow("เบอร์โทร", d.phoneMasked),
+    detailRow(tx.rowService, `${d.service} (${tx.minutes(d.durationMinutes)})`),
+    ...(d.staffName ? [detailRow(tx.rowStaff, d.staffName)] : []),
+    detailRow(tx.rowDate, formatDate(d.date)),
+    detailRow(tx.rowTime, tx.timeRange(d.time, d.endTime)),
+    detailRow(tx.rowNickname, d.nickname),
+    detailRow(tx.rowPhone, d.phoneMasked),
   ];
 }
 
@@ -58,11 +60,12 @@ export async function buildReviewFlex(message: string, d: BookingDetails) {
     postbackData(CONFIRM_BOOKING_ACTION, slot),
     postbackData(CHANGE_BOOKING_ACTION, slot),
   ]);
+  const tx = t();
   return {
     altText: message.slice(0, 400),
     contents: {
       type: "bubble",
-      header: header("ตรวจสอบการจอง", "กรุณาตรวจสอบรายละเอียดก่อนยืนยัน", ACCENT),
+      header: header(tx.reviewTitle, tx.reviewSubtitle, ACCENT),
       body: {
         type: "box",
         layout: "vertical",
@@ -83,9 +86,9 @@ export async function buildReviewFlex(message: string, d: BookingDetails) {
             color: ACCENT,
             action: {
               type: "postback",
-              label: "ยืนยันการจอง",
+              label: tx.confirm,
               data: confirmData,
-              displayText: `ยืนยันการจอง${d.service}${d.staffName ? ` กับ${d.staffName}` : ""} ${formatThaiDate(d.date, d.weekday)} เวลา ${d.time} น.`,
+              displayText: tx.confirmSlot(d.service, d.staffName ? tx.with(d.staffName) : "", formatDate(d.date), d.time),
             },
           },
           {
@@ -93,9 +96,9 @@ export async function buildReviewFlex(message: string, d: BookingDetails) {
             style: "secondary",
             action: {
               type: "postback",
-              label: "เปลี่ยนวันเวลา",
+              label: tx.change,
               data: changeData,
-              displayText: "ขอเปลี่ยนวันเวลานัด",
+              displayText: tx.askChange,
             },
           },
         ],
@@ -106,11 +109,12 @@ export async function buildReviewFlex(message: string, d: BookingDetails) {
 
 /** ใบยืนยันหลังจองสำเร็จ */
 export function buildBookedFlex(message: string, d: BookingDetails) {
+  const tx = t();
   return {
     altText: message.slice(0, 400),
     contents: {
       type: "bubble",
-      header: header("จองคิวสำเร็จ ✓", d.businessName, SUCCESS),
+      header: header(tx.bookedTitle, d.businessName, SUCCESS),
       body: {
         type: "box",
         layout: "vertical",
@@ -120,7 +124,7 @@ export function buildBookedFlex(message: string, d: BookingDetails) {
           { type: "text", text: message, wrap: true, size: "sm", margin: "lg" },
           {
             type: "text",
-            text: `หากต้องการเลื่อนหรือยกเลิกนัด กรุณาติดต่อ${d.businessName}${d.contact ? ` ${d.contact}` : ""}`,
+            text: tx.rescheduleNote(d.businessName, d.contact ?? ""),
             wrap: true,
             size: "xs",
             color: "#888888",

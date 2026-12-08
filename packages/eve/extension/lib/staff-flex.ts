@@ -2,6 +2,7 @@
 // ปุ่มเป็น postback: กดแล้ว LINE ส่ง webhook กลับมา → line.ts → bot.onAction(SELECT_STAFF_ACTION)
 
 import { ANY_STAFF } from "./core";
+import { t } from "./i18n";
 import { postbackData } from "./postback";
 
 export const SELECT_STAFF_ACTION = "select_staff";
@@ -28,6 +29,7 @@ export function decodeStaffValue(value: string | undefined): { serviceId: string
 }
 
 export async function buildStaffPickerFlex(message: string, data: StaffPickerData) {
+  const tx = t();
   const button = async (label: string, staffId: string, displayText: string, style: "primary" | "secondary") => ({
     type: "button",
     style,
@@ -44,8 +46,8 @@ export async function buildStaffPickerFlex(message: string, data: StaffPickerDat
   });
 
   const buttons = await Promise.all([
-    ...data.staff.map((s) => button(s.name, s.id, `ขอ${data.service}กับ${s.name}`, "primary")),
-    button("ใครก็ได้ที่ว่าง", ANY_STAFF, `ขอ${data.service} ใครก็ได้ที่ว่าง`, "secondary"),
+    ...data.staff.map((s) => button(s.name, s.id, tx.askStaff(data.service, s.name), "primary")),
+    button(tx.anyone, ANY_STAFF, tx.askAnyone(data.service), "secondary"),
   ]);
 
   return {
@@ -58,7 +60,7 @@ export async function buildStaffPickerFlex(message: string, data: StaffPickerDat
         backgroundColor: ACCENT,
         paddingAll: "md",
         contents: [
-          { type: "text", text: "เลือกผู้ให้บริการ", color: "#FFFFFF", weight: "bold", size: "md" },
+          { type: "text", text: tx.pickStaff, color: "#FFFFFF", weight: "bold", size: "md" },
           { type: "text", text: data.service, color: "#FFFFFFCC", size: "xs", wrap: true },
         ],
       },

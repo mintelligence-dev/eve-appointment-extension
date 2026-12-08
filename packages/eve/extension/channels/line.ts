@@ -41,12 +41,12 @@ import {
   buildReviewFlex,
 } from "../lib/booking-flex";
 import type { BookingDetails } from "../lib/core";
-import { ANY_STAFF, findService, findStaff, getConfig, thaiWeekdayOf } from "../lib/core";
+import { ANY_STAFF, findService, findStaff, getConfig } from "../lib/core";
+import { formatDate, t } from "../lib/i18n";
 import {
   SELECT_SLOT_ACTION,
   buildSlotPickerFlex,
   decodeSlotValue,
-  formatThaiDate,
   hasSelectableSlots,
   type SlotPickerData,
 } from "../lib/slot-flex";
@@ -88,7 +88,7 @@ const REPLY_TOKEN_MS = 50_000;
 /** At most five messages go in one reply or push. */
 const PER_REQUEST = 5;
 /** Typed by the customer to forget the chat. Never passed to the model. */
-const CLEAR_COMMANDS = new Set(["เริ่มใหม่", "ล้างแชท", "/clear"]);
+const CLEAR_COMMANDS = new Set(["เริ่มใหม่", "ล้างแชท", "/clear", "start over", "reset"]);
 
 // ---------------------------------------------------------------------------------------------
 // LINE's webhook, as much of it as this channel reads.
@@ -236,14 +236,15 @@ function staffTag(staffId: string): string {
 /** The message a card button stands for, or null for a postback this channel did not make. */
 async function textForPostback(data: string): Promise<string | null> {
   const { actionId, value } = await decodePostbackData(data, null);
+  const tx = t();
 
   if (actionId === SELECT_STAFF_ACTION) {
     // From the list_staff card: the agent asks for a day and time next.
     const choice = decodeStaffValue(value);
     if (!choice) return null;
     const names = await displayNames(choice.serviceId, choice.staffId);
-    const who = choice.staffId === ANY_STAFF ? " ใครก็ได้ที่ว่าง" : `กับ${names.staff}`;
-    return `ขอ${names.service}${who}${staffTag(choice.staffId)}`;
+    const text = choice.staffId === ANY_STAFF ? tx.askAnyone(names.service) : tx.askStaff(names.service, names.staff);
+    return `${text}${staffTag(choice.staffId)}`;
   }
 
   if (actionId === SELECT_SLOT_ACTION || actionId === CONFIRM_BOOKING_ACTION) {
@@ -252,14 +253,13 @@ async function textForPostback(data: string): Promise<string | null> {
     const slot = decodeSlotValue(value);
     if (!slot) return null;
     const names = await displayNames(slot.serviceId, slot.staffId);
-    const verb = actionId === CONFIRM_BOOKING_ACTION ? "ยืนยันการจอง" : "ขอจอง";
-    return (
-      `${verb}${names.service}${names.staff ? ` กับ${names.staff}` : ""} ` +
-      `${formatThaiDate(slot.date, thaiWeekdayOf(slot.date))} (${slot.date}) เวลา ${slot.time} น.${staffTag(slot.staffId)}`
-    );
+    const say = actionId === CONFIRM_BOOKING_ACTION ? tx.confirmSlot : tx.askSlot;
+    // The ISO date in brackets tells the model the exact day.
+    const date = `${formatDate(slot.date)} (${slot.date})`;
+    return `${say(names.service, names.staff ? tx.with(names.staff) : "", date, slot.time)}${staffTag(slot.staffId)}`;
   }
 
-  if (actionId === CHANGE_BOOKING_ACTION) return "ขอเปลี่ยนวันเวลานัดค่ะ";
+  if (actionId === CHANGE_BOOKING_ACTION) return tx.askChange;
   return null;
 }
 
@@ -310,7 +310,7 @@ export default defineChannel<LineState, { state: LineState }>({
         }
         if (!text) continue;
 
-        if (CLEAR_COMMANDS.has(text.trim())) {
+        if (CLEAR_COMMANDS.has(text.trim().toLowerCase())) {
           // A delayed copy of this command must not end a newer session.
           if (event.deliveryContext?.isRedelivery) continue;
           try {
@@ -319,7 +319,7 @@ export default defineChannel<LineState, { state: LineState }>({
             // No session yet, or it already ended: the next message starts fresh either way.
             if (!(err instanceof SessionNotActiveError)) throw err;
           }
-          await post({ ...INITIAL, ...state }, [lineText("ล้างประวัติการสนทนาแล้วค่ะ เริ่มคุยใหม่ได้เลยนะคะ")]);
+          await post({ ...INITIAL, ...state }, [lineText(t().cleared)]);
           continue;
         }
 

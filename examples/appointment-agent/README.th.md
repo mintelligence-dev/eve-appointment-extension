@@ -12,6 +12,7 @@
 | `agent/extensions/appointment.ts` | mount extension ด้วย config นั้น ชื่อไฟล์คือ prefix ของ tool เช่น `appointment__list_staff` และของ channel คือ `appointment__line` ที่ `/eve/v1/line` | แทบไม่ต้องแก้ |
 | `agent/agent.ts` | โมเดลที่เรียกผ่าน Vercel AI Gateway ใช้ `AI_MODEL` ถ้าไม่ตั้งจะเป็น `anthropic/claude-sonnet-5` และตั้ง `defaultTools: false` ลูกค้าจึงพาโมเดลไปใช้ shell, ไฟล์ หรือเว็บไม่ได้ | อยากเปลี่ยนโมเดลเริ่มต้น |
 | `agent/instructions.md` | บทบาทและวิธีพูดเท่านั้น: ผู้ช่วยรับนัดภาษาไทยสุภาพ และบอกลูกค้าว่าเป็น AI ส่วนขั้นตอนและกฎการจองมาจาก extension | อยากเปลี่ยนน้ำเสียง |
+| `agent/schedules/demo-reset.ts` | สำหรับ demo สาธารณะ: ลบนัดที่ agent สร้างทุกคืนตี 3 เวลาไทย ทำงานเฉพาะเมื่อ `DEMO_RESET_BOOKINGS=true` และไม่แตะ event ที่คนสร้างเอง | – |
 | `agent/channels/eve.ts` | HTTP session API ของ eve สำหรับ TUI ของ `eve` และ deployment บน Vercel ของคุณ บน production จะปฏิเสธ request จากเบราว์เซอร์ (`placeholderAuth()`) | เพิ่มแชทบนเว็บที่มีระบบ login จริง |
 | `.env.example` | environment variables ทุกตัว พร้อมบอกว่าหาค่าได้ที่ไหน | – |
 | `package.json` · `vercel.json` · `tsconfig.json` | สมาชิกของ npm workspace สคริปต์ `build` จะ build `packages/core` ก่อน แล้วค่อยรัน `eve build` | – |
@@ -91,6 +92,8 @@ npm run dev                                     # eve dev + TUI ที่ http:/
 | `GOOGLE_CALENDAR_ID` | สำหรับการจอง | เหมือนข้างบน |
 | `CONFIG_SHEET_ID` | ไม่ | ว่างหรือ `demo` จะใช้ "คลินิกทำหน้า" (คลินิกสมมติ) |
 | `AI_MODEL` | ไม่ | ใช้ `anthropic/claude-sonnet-5` |
+| `APPOINTMENT_LANGUAGE` | ไม่ | `th` ถ้าตั้ง `en` การ์ด ปุ่ม และคำตอบเป็นภาษาอังกฤษ (ใช้คู่กับ `CONFIG_SHEET_ID=demo-en` หรือ Sheet ภาษาอังกฤษ) |
+| `DEMO_RESET_BOOKINGS` | ไม่ | ถ้าตั้ง `true` จะลบนัดที่ agent สร้างทุกคืนตี 3 สำหรับ demo สาธารณะ (`agent/schedules/demo-reset.ts`) |
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | ไม่ | แบบเดิม ใส่ JSON key ทั้งก้อนในบรรทัดเดียว แทนค่า Google 2 ตัวข้างบนได้ |
 
 วิธีหาค่าแต่ละตัวอยู่ใน [docs/configuration.th.md](../../docs/configuration.th.md) แก้ค่าแล้วต้อง Redeploy
@@ -99,6 +102,7 @@ npm run dev                                     # eve dev + TUI ที่ http:/
 
 - **ร้านอื่น:** คัดลอก [template ของ Sheet](../../templates/business-config-template.xlsx) กรอกข้อมูล แชร์ให้ service account แล้วตั้ง `CONFIG_SHEET_ID` ไม่ต้องแก้โค้ด และหลังตั้งครั้งแรกแล้วไม่ต้อง redeploy อีก ดู[ตั้งค่าข้อมูลร้าน](../../docs/google-sheet.th.md)
 - **น้ำเสียงอื่น:** แก้ `agent/instructions.md` ห้ามย้ายกฎการจองมาไว้ที่นี่ เพราะกฎมาจาก extension และใช้กับทุกร้าน
+- **ภาษาอังกฤษ:** ตั้ง `APPOINTMENT_LANGUAGE=en` แล้วใช้ `CONFIG_SHEET_ID=demo-en` (คลินิกสมมติภาษาอังกฤษ) หรือ Sheet ของร้านที่กรอกเป็นภาษาอังกฤษ
 - **โมเดลอื่น:** ตั้ง `AI_MODEL` เป็น id แบบ `provider/model` ที่มีใน AI Gateway เช่น `anthropic/claude-haiku-5.5`
 - **ใส่ใน agent ที่มีอยู่แล้ว:** ไม่ต้องใช้โฟลเดอร์นี้ ให้รัน `npm install @mintelligence/eve-appointment` แล้วคัดลอก `agent/extensions/appointment.ts` ไปใช้ ดู[เริ่มเร็ว](../../README.th.md#เริ่มเร็ว-ใส่ลง-agent-ของคุณ)
 

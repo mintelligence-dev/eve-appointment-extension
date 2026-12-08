@@ -107,6 +107,28 @@ export const DEFAULT_CONFIG: BusinessConfig = {
   ].join("\n"),
 };
 
+/**
+ * The same made-up clinic in English, for demos in English (`configSheetId: "demo-en"`). Pair it with
+ * the eve extension's `language: "en"`, so the cards and the agent's answers are English too.
+ */
+export const DEFAULT_CONFIG_EN: BusinessConfig = {
+  ...DEFAULT_CONFIG,
+  businessName: "Glow Skin Clinic (Demo)",
+  businessType: "Skin and beauty clinic",
+  services: [
+    { id: "consultation", name: "Dermatologist consultation", minutes: 30, chooseStaff: true },
+    { id: "facial", name: "Hydrating facial", minutes: 60, chooseStaff: true },
+    { id: "laser", name: "Facial laser", minutes: 45, chooseStaff: true },
+    { id: "botox", name: "Botox", minutes: 30, chooseStaff: true },
+    { id: "filler", name: "Filler", minutes: 45, chooseStaff: true },
+  ],
+  extraInstructions: [
+    "- This is a demo clinic. Always answer in English.",
+    "- Never diagnose or give medical advice, and never promise results. For questions about symptoms, side effects or whether a treatment suits someone, suggest booking a dermatologist consultation.",
+    "- Never ask for medical history or health information.",
+  ].join("\n"),
+};
+
 // ---------- ค้นหา ----------
 
 /** หาบริการจาก id ที่โมเดลส่งมา */

@@ -11,7 +11,7 @@
 // ถ้ายังไม่เคยอ่านสำเร็จเลย จะ throw ConfigUnavailableError ให้ tool ตอบว่าระบบยังไม่พร้อม
 // (ไม่ fallback เป็นข้อมูลคลินิกสมมติ เพราะจะเสนอบริการที่ร้านจริงไม่มี)
 
-import { DEFAULT_CONFIG, SHEET_TABS, parseSheetConfig, type BusinessConfig } from "./config-schema.js";
+import { DEFAULT_CONFIG, DEFAULT_CONFIG_EN, SHEET_TABS, parseSheetConfig, type BusinessConfig } from "./config-schema.js";
 import { getServiceAccount } from "./google.js";
 import { appointmentSettings } from "./settings.js";
 
@@ -20,6 +20,8 @@ export * from "./config-schema.js";
 const CACHE_TTL_MS = 60_000;
 /** ค่าของ settings.configSheetId ที่แปลว่ายังไม่ใช้ Sheet (ค่าเริ่มต้นในปุ่ม Deploy) */
 const DEMO_SHEET_ID = "demo";
+/** The same made-up clinic in English. */
+const DEMO_EN_SHEET_ID = "demo-en";
 
 export class ConfigUnavailableError extends Error {
   constructor(cause: unknown) {
@@ -79,6 +81,7 @@ async function fetchSheetConfig(sheetId: string): Promise<BusinessConfig> {
 export async function getConfig(): Promise<BusinessConfig> {
   const sheetId = appointmentSettings().configSheetId?.trim();
   if (!sheetId || sheetId.toLowerCase() === DEMO_SHEET_ID) return DEFAULT_CONFIG;
+  if (sheetId.toLowerCase() === DEMO_EN_SHEET_ID) return DEFAULT_CONFIG_EN;
 
   if (lastGood && Date.now() - lastGood.loadedAt < CACHE_TTL_MS) return lastGood.config;
 

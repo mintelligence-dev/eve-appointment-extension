@@ -2,6 +2,19 @@
 
 Changes that matter to people who install the packages or deploy the example agent. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.3.0 (`@mintelligence/eve-appointment`) and 0.2.0 (`@mintelligence/eve-appointment-core`)
+
+- **English mode.** The extension takes `language: "th" | "en"` (default `"th"`). With `"en"`:
+  - the cards (pick a person, pick a time, review, booked) and the text a card button sends to the agent are in English;
+  - the date format becomes English;
+  - an instruction tells the model to answer in English and translate the Thai rules and tool messages.
+- **"start over" and "reset"** now clear the chat too.
+- **Core: `configSheetId: "demo-en"`** is the made-up clinic in English ("Glow Skin Clinic (Demo)"). `DEFAULT_CONFIG_EN` is exported.
+- **Example:**
+  - `APPOINTMENT_LANGUAGE` sets the language.
+  - The opt-in `agent/schedules/demo-reset.ts` (`DEMO_RESET_BOOKINGS=true`) deletes the agent's bookings in the shop calendar every night at 03:00 Bangkok time, for public demos.
+- The default Thai output is unchanged.
+
 ## 0.2.0 (`@mintelligence/eve-appointment`)
 
 - **The LINE channel is now an eve channel (`defineChannel`) instead of a Chat SDK bridge**, the same way as the quotation example. The reply token, the customer's id and the card waiting for the agent's reply live in the eve session's channel state, and eve drops redelivered webhooks through `idempotencyKey`. State no longer lives in memory: it survives restarts and cold starts, every serverless instance sees it, and no Redis is needed.
