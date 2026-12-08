@@ -5,11 +5,13 @@ An AI booking assistant on LINE for appointment-based businesses (clinics, barbe
 Use it in one of two ways: deploy the ready-made agent in this repository with the button below, or [mount the extension](#use-it-in-your-own-eve-agent) in an eve agent you already have.
 
 [![CI](https://github.com/mintelligence-dev/eve-appointment-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/mintelligence-dev/eve-appointment-extension/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/@eve-appointment-extension/eve?label=npm%20%40eve-appointment-extension%2Feve)](https://www.npmjs.com/package/@eve-appointment-extension/eve)
+[![npm](https://img.shields.io/npm/v/@mintelligence/eve-appointment?label=npm%20%40mintelligence%2Feve-appointment)](https://www.npmjs.com/package/@mintelligence/eve-appointment)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![eve](https://img.shields.io/badge/eve-1.5-black)](https://eve.dev)
 [![Node](https://img.shields.io/badge/Node-24.x-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+
+> Renamed: the packages were `@eve-appointment-extension/eve` and `@eve-appointment-extension/core`; they are now `@mintelligence/eve-appointment` and `@mintelligence/eve-appointment-core`, the same code. The old names are deprecated on npm.
 [![LINE](https://img.shields.io/badge/LINE-Messaging%20API-06c755?logo=line&logoColor=white)](https://developers.line.biz/en/docs/messaging-api/)
 
 **English** · [ภาษาไทย](README.th.md)
@@ -89,15 +91,15 @@ Every value is a secret. **Never commit them.** Where to find each value and how
 
 ## Use it in your own eve agent
 
-The booking assistant is the eve extension [`@eve-appointment-extension/eve`](packages/eve). Install it and mount it with a file under `agent/extensions/`:
+The booking assistant is the eve extension [`@mintelligence/eve-appointment`](packages/eve). Install it and mount it with a file under `agent/extensions/`:
 
 ```bash
-npm install @eve-appointment-extension/eve
+npm install @mintelligence/eve-appointment
 ```
 
 ```ts
 // agent/extensions/appointment.ts
-import appointment from "@eve-appointment-extension/eve";
+import appointment from "@mintelligence/eve-appointment";
 
 export default appointment({
   google: {
@@ -109,7 +111,7 @@ export default appointment({
 });
 ```
 
-The agent gets the LINE channel at `/eve/v1/line`, the four booking tools (`appointment__list_staff`, `appointment__get_available_slots`, `appointment__review_booking`, `appointment__book_appointment`) and the booking instructions. [packages/eve/README.md](packages/eve/README.md) lists every setting. The booking rules without eve or LINE are in [`@eve-appointment-extension/core`](packages/core).
+The agent gets the LINE channel at `/eve/v1/line`, the four booking tools (`appointment__list_staff`, `appointment__get_available_slots`, `appointment__review_booking`, `appointment__book_appointment`) and the booking instructions. [packages/eve/README.md](packages/eve/README.md) lists every setting. The booking rules without eve or LINE are in [`@mintelligence/eve-appointment-core`](packages/core).
 
 ## Project layout
 
@@ -120,7 +122,7 @@ agent/                            # the agent the Deploy button installs
 ├── channels/eve.ts               # eve HTTP session API + TUI
 └── extensions/appointment.ts     # mounts the extension with the environment variables
 packages/
-├── core/                         # @eve-appointment-extension/core: booking rules, no eve or LINE
+├── core/                         # @mintelligence/eve-appointment-core: booking rules, no eve or LINE
 │   ├── src/
 │   │   ├── settings.ts           # Google credentials, shop calendar and Sheet ID, set by the app
 │   │   ├── config.ts             # loads shop data from the Sheet (1-minute cache) or defaults
@@ -132,7 +134,7 @@ packages/
 │   │   ├── holidays.ts           # holiday calendar (6-hour cache) + closures overrides
 │   │   └── booking.ts            # booking checks shared by review and book
 │   └── test/                     # unit tests that need no network (npm test)
-└── eve/                          # @eve-appointment-extension/eve: the eve extension
+└── eve/                          # @mintelligence/eve-appointment: the eve extension
     └── extension/
         ├── extension.ts          # mount settings
         ├── instructions/         # booking steps and rules, shop data and the current time every turn
@@ -154,14 +156,14 @@ templates/
 
 ## Tech stack
 
-[eve](https://eve.dev) · TypeScript · Node 24 · [Vercel Chat SDK](https://eve.dev/docs/channels/chat-sdk) + [`@m-intelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · Google Calendar API · Google Sheets API · Vercel
+[eve](https://eve.dev) · TypeScript · Node 24 · [Vercel Chat SDK](https://eve.dev/docs/channels/chat-sdk) + [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · Google Calendar API · Google Sheets API · Vercel
 
 ## Learn more
 
 - [eve documentation](https://eve.dev/docs)
 - [eve Chat SDK channel](https://eve.dev/docs/channels/chat-sdk)
 - [LINE Messaging API](https://developers.line.biz/en/docs/messaging-api/)
-- [@m-intelligence/chat-adapter-line](https://github.com/mintelligence-dev/chat-adapter-line)
+- [@mintelligence/chat-adapter-line](https://github.com/mintelligence-dev/chat-adapter-line)
 
 ## Contributing
 

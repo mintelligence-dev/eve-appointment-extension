@@ -4,7 +4,7 @@ import {
   lineFlex,
   linePostable,
   type LineFlexContainer,
-} from "@m-intelligence/chat-adapter-line";
+} from "@mintelligence/chat-adapter-line";
 import { chatSdkChannel } from "eve/channels/chat-sdk";
 import { call } from "eve/events";
 import { toolResultFrom } from "eve/tools";
@@ -40,7 +40,7 @@ import getAvailableSlots from "../tools/get_available_slots";
 import listStaff from "../tools/list_staff";
 import reviewBooking from "../tools/review_booking";
 
-// LINE channel through Vercel Chat SDK and M Intelligence's adapter, @m-intelligence/chat-adapter-line
+// LINE channel through Vercel Chat SDK and M Intelligence's adapter, @mintelligence/chat-adapter-line
 //
 // credential อ่านจาก env (ใส่ใน .env.local) — ต้องมีทั้งสองค่า ไม่งั้น dev server จะเปิดไม่ขึ้น:
 //   LINE_CHANNEL_SECRET        ใช้ตรวจลายเซ็น webhook (x-line-signature)

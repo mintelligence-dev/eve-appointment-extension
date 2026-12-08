@@ -32,8 +32,8 @@ npm test
 
 | Folder | What it is |
 |---|---|
-| `packages/core` | `@eve-appointment-extension/core`: free slots, holidays, shop data, staff calendars and booking checks. No eve or LINE dependency. Tests are in `packages/core/test`. |
-| `packages/eve` | `@eve-appointment-extension/eve`: the eve extension with the LINE channel, the booking tools, the instructions and the cards |
+| `packages/core` | `@mintelligence/eve-appointment-core`: free slots, holidays, shop data, staff calendars and booking checks. No eve or LINE dependency. Tests are in `packages/core/test`. |
+| `packages/eve` | `@mintelligence/eve-appointment`: the eve extension with the LINE channel, the booking tools, the instructions and the cards |
 | `agent/` | The agent the Deploy button installs: persona, model choice, and the mount in `agent/extensions/appointment.ts` |
 | `docs/` | Setup guides, in English (`*.md`) and Thai (`*.th.md`) |
 | `templates/` | The shop-data Sheet template |

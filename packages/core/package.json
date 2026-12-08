@@ -1,5 +1,5 @@
 {
-  "name": "@eve-appointment-extension/core",
+  "name": "@mintelligence/eve-appointment-core",
   "version": "0.1.0",
   "description": "Appointment booking rules without a framework: free slots from Google Calendar, Thai public holidays, shop settings from a Google Sheet, staff calendars and booking checks.",
   "keywords": [
