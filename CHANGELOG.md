@@ -2,7 +2,19 @@
 
 Changes that matter to people who install the packages or deploy the example agent. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 0.2.0 (`@mintelligence/eve-appointment`)
+
+- **The LINE channel is now an eve channel (`defineChannel`) instead of a Chat SDK bridge**, the same way as the quotation example. The reply token, the customer's id and the card waiting for the agent's reply live in the eve session's channel state, and eve drops redelivered webhooks through `idempotencyKey`. State no longer lives in memory: it survives restarts and cold starts, every serverless instance sees it, and no Redis is needed.
+- Answers go out with the free Reply API whenever the reply token is still fresh (about 50 seconds), from any instance.
+- LINE's loading animation shows while the agent works.
+- "เริ่มใหม่" ends the chat's session by its address, so it works after a restart too. A redelivered copy is ignored.
+- Without `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN` the agent now starts and builds; only `/eve/v1/line` answers 503.
+- Group and room messages are ignored; bookings are one-to-one chats.
+- The webhook path stays `/eve/v1/line`. Chats open before the upgrade start a fresh session.
+- `botName` is no longer used; it is still accepted so existing mounts keep working. `@chat-adapter/state-memory` is no longer a dependency.
+- `@mintelligence/eve-appointment-core` did not change (still 0.1.0).
+
+## Unreleased (repository)
 
 - The agent the Deploy button installs moved from the repository root to [`examples/appointment-agent`](examples/appointment-agent), like the other eve extension repositories. The Deploy button sets the Vercel Root Directory for you. **A Vercel project already linked to this repository must set Root Directory to `examples/appointment-agent`**, or its next deploy fails. The environment variables are the same.
 - `examples/appointment-agent/appointment.config.ts` holds the extension settings, read from environment variables. `.env.local` now lives in `examples/appointment-agent/`.

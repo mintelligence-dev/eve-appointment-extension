@@ -21,7 +21,7 @@ export default defineExtension({
     calendarId: z.string().optional(),
     /** The Google Sheet with the shop's data. Empty or "demo" uses the made-up demo clinic. */
     configSheetId: z.string().optional(),
-    /** The bot's name in Chat SDK. */
+    /** No longer used (the LINE channel no longer goes through Chat SDK). Kept so existing mounts still parse. */
     botName: z.string().default("ผู้ช่วยนัดหมาย"),
   }),
 });

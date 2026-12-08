@@ -20,9 +20,5 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      # The LINE adapter reads its credentials when eve evaluates the channel, so the build
-      # needs placeholder values. They are never used to call LINE.
+      # The LINE channel reads its credentials per request, so the build needs none.
       - run: npm run build
-        env:
-          LINE_CHANNEL_SECRET: ci-placeholder
-          LINE_CHANNEL_ACCESS_TOKEN: ci-placeholder

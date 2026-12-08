@@ -17,7 +17,7 @@
 | `AI_GATEWAY_API_KEY` | ✅ | key ของ Vercel AI Gateway สำหรับโมเดล ควรตั้งงบไว้ บน Vercel ใช้ OIDC token ของ deployment แทนได้ แต่ไม่มีงบจำกัดของตัวเอง |
 | `AI_MODEL` | ไม่บังคับ | id แบบ `provider/model` ที่มีใน AI Gateway ค่าเริ่มต้น `anthropic/claude-sonnet-5` |
 
-> ถ้าไม่ใส่ค่า Google agent ยังรันได้ แต่จะตอบลูกค้าว่ายังตรวจสอบตารางไม่ได้ ส่วนค่า LINE ต้องมีเสมอ ไม่งั้นแอปเปิดไม่ขึ้น (รายละเอียดด้านล่าง)
+> ถ้าไม่ใส่ค่า Google agent ยังรันได้ แต่จะตอบลูกค้าว่ายังตรวจสอบตารางไม่ได้ ถ้าไม่ใส่ค่า LINE agent ก็ยังรันได้ แต่ webhook ของ LINE จะตอบ 503 (รายละเอียดด้านล่าง)
 
 ### ตั้งค่า `.env.local`
 
@@ -33,7 +33,7 @@ LINE_CHANNEL_ACCESS_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 | `LINE_CHANNEL_SECRET` | ตรวจลายเซ็นว่า webhook มาจาก LINE จริง | LINE Developers Console → channel → **Basic settings** → Channel secret |
 | `LINE_CHANNEL_ACCESS_TOKEN` | ส่งข้อความตอบกลับไปหาลูกค้า | LINE Developers Console → channel → **Messaging API** → Channel access token (long-lived) → **Issue** |
 
-> ⚠️ **ต้องมีทั้งสองค่าเสมอ** แม้จะทดสอบแค่ใน terminal โดยไม่ใช้ LINE เพราะ `packages/eve/extension/channels/line.ts` สร้าง LINE adapter ตอนโหลด ถ้าไม่มีค่า dev server จะเปิดไม่ขึ้น (eve compile channel แบบ static จึงปิด channel ตามเงื่อนไขไม่ได้)
+> ต้องมีทั้งสองค่าถึงจะใช้ LINE ได้ ถ้าไม่มี dev server ยังเปิดได้ เทสใน terminal ได้ และ `/eve/v1/line` จะตอบ 503
 
 ค่า `GOOGLE_CLIENT_EMAIL` `GOOGLE_PRIVATE_KEY` และ `GOOGLE_CALENDAR_ID` ดูวิธีหาได้ที่หัวข้อ [ตั้งค่า Google Calendar](google-calendar.th.md)
 

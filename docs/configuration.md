@@ -16,7 +16,7 @@ Every value is a secret. **Never commit them.** For local runs, put them in `.en
 | `AI_GATEWAY_API_KEY` | ✅ | A Vercel AI Gateway key for the model. Give it a spending limit. On Vercel the deployment's OIDC token also works, without a limit of its own |
 | `AI_MODEL` | Optional | Any `provider/model` id in the AI Gateway catalog. Default `anthropic/claude-sonnet-5` |
 
-> Without the Google values the agent still runs, but tells customers it cannot check the schedule yet. The LINE values are always required, or the app will not start (details below).
+> Without the Google values the agent still runs, but tells customers it cannot check the schedule yet. Without the LINE values the agent also runs, but its LINE webhook answers 503 (details below).
 
 ### Setting up `.env.local`
 
@@ -32,7 +32,7 @@ LINE_CHANNEL_ACCESS_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 | `LINE_CHANNEL_SECRET` | Checking that a webhook really comes from LINE | LINE Developers Console → channel → **Basic settings** → Channel secret |
 | `LINE_CHANNEL_ACCESS_TOKEN` | Sending replies to customers | LINE Developers Console → channel → **Messaging API** → Channel access token (long-lived) → **Issue** |
 
-> ⚠️ **Both values are always required**, even when you only test in the terminal without LINE. `packages/eve/extension/channels/line.ts` creates the LINE adapter when it loads, so without them the dev server will not start (eve compiles channels statically, so a channel cannot be turned off conditionally).
+> Both values are needed for LINE. Without them the dev server still starts, so you can test in the terminal, and `/eve/v1/line` answers 503.
 
 For `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_CALENDAR_ID`, see [Google Calendar setup](google-calendar.md).
 
