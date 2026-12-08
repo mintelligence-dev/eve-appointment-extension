@@ -20,6 +20,18 @@
 
 > แพ็กเกจเปลี่ยนชื่อแล้ว: `@eve-appointment-extension/eve` เป็น `@mintelligence/eve-appointment` และ `@eve-appointment-extension/core` เป็น `@mintelligence/eve-appointment-core` ดู[บันทึกการเปลี่ยนแปลง](CHANGELOG.md)
 
+## ลองบน LINE
+
+<img src="docs/assets/demo-line-qr.png" alt="QR code สำหรับเพิ่มเพื่อน Glow Skin Clinic demo บน LINE" width="160" align="right">
+
+**Live demo: [Glow Skin Clinic](https://line.me/R/ti/p/@788bmypl)** (LINE `@788bmypl`) สแกน QR ด้วยแอป LINE หรือเปิดลิงก์บนมือถือ แล้วลองพิมพ์ *"Can I book Botox tomorrow afternoon?"* กดเลือกเวลาบนการ์ด ใส่ชื่อสมมติกับเบอร์รูปแบบไทย (เช่น `081 234 5678`) แล้วกดยืนยัน
+
+- เป็น agent ตัวอย่างในโหมดภาษาอังกฤษ (`APPOINTMENT_LANGUAGE=en`, `CONFIG_SHEET_ID=demo-en`) คลินิกสมมติที่ต่อกับ Google Calendar จริง
+- **ใช้ข้อมูลสมมติเท่านั้น** นัดทั้งหมดถูกลบทุกคืนตี 3 เวลาไทย (`DEMO_RESET_BOOKINGS=true`)
+- พิมพ์ `start over` เพื่อเริ่มใหม่
+
+<br clear="right">
+
 ## ใน repo นี้มีอะไร
 
 | | คืออะไร | ใช้อย่างไร |
