@@ -8,9 +8,11 @@ import { postbackData } from "./postback";
 
 export const SELECT_SLOT_ACTION = "select_slot";
 
-const MAX_DAYS = 5;
-const MAX_TIMES_PER_DAY = 12;
-const BUTTONS_PER_ROW = 3;
+const MAX_DAYS = 4;
+const MAX_TIMES_PER_DAY = 20;
+const BUTTONS_PER_ROW = 4;
+/** Stay under LINE's 50 KB carousel limit with room to spare. */
+const CAROUSEL_BYTES = 45_000;
 
 const THAI_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 
@@ -155,6 +157,12 @@ export async function buildSlotPickerFlex(message: string, data: SlotPickerData)
       };
     }),
   );
+
+  // LINE refuses a carousel over 50 KB. Long service names and Thai text make the cards bigger, so
+  // drop days from the end until it fits with room to spare.
+  while (bubbles.length > 1 && Buffer.byteLength(JSON.stringify({ type: "carousel", contents: bubbles })) > CAROUSEL_BYTES) {
+    bubbles.pop();
+  }
 
   const first = days[0] ? formatDate(days[0].date) : "";
   return {
