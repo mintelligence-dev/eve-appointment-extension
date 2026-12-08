@@ -20,6 +20,18 @@ Deploy your own copy of the example agent. The button asks for your LINE channel
 
 > The packages were renamed: `@eve-appointment-extension/eve` is now `@mintelligence/eve-appointment`, and `@eve-appointment-extension/core` is now `@mintelligence/eve-appointment-core`. See the [changelog](CHANGELOG.md).
 
+## Try it on LINE
+
+<img src="docs/assets/demo-line-qr.png" alt="QR code to add the Glow Skin Clinic demo on LINE" width="160" align="right">
+
+**Live demo: [Glow Skin Clinic](https://line.me/R/ti/p/@788bmypl)** (LINE `@788bmypl`). Scan the QR code with the LINE app or open the link on your phone, then ask *"Can I book Botox tomorrow afternoon?"*. Pick a time on the card, give a made-up name and a phone number in Thai format (e.g. `081 234 5678`), and confirm.
+
+- It is the example agent in English (`APPOINTMENT_LANGUAGE=en`, `CONFIG_SHEET_ID=demo-en`), a made-up clinic with a real Google Calendar behind it.
+- **Use made-up data only.** Bookings are deleted every night at 03:00 Bangkok time (`DEMO_RESET_BOOKINGS=true`).
+- Type `start over` to begin again.
+
+<br clear="right">
+
 ## What is in this repository
 
 | | What it is | How to use it |
