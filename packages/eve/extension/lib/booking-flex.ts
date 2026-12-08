@@ -1,84 +1,76 @@
-// การ์ด Flex สรุปการจอง 2 แบบ:
-//   - review:  ก่อนจอง (จาก review_booking) มีปุ่ม "ยืนยันการจอง" / "เปลี่ยนเวลา"
-//   - booked:  หลังจองสำเร็จ (จาก book_appointment) เป็นใบยืนยันนัดหมาย
-// ข้อความของ agent อยู่ในการ์ดด้วย เพื่อส่งครั้งเดียวด้วย Reply API (ไม่เสีย quota ของ Push)
+// The booking summary cards:
+//   - review: before booking (from review_booking), with Confirm / Change
+//   - booked: after booking (from book_appointment), with "Add to Google Calendar"
+// The agent's own words go out as a text message before the card, so the card only holds the booking.
 
 import { postbackData } from "./postback";
 
 import type { BookingDetails } from "./core";
 import { formatDate, t } from "./i18n";
 import { encodeSlotValue } from "./slot-flex";
+import { ACCENT, LINE_COLOR, MUTED, SUCCESS, header, row, whenBlock } from "./theme";
 
 export const CONFIRM_BOOKING_ACTION = "confirm_booking";
 export const CHANGE_BOOKING_ACTION = "change_booking";
 
-const ACCENT = "#C2185B";
-const SUCCESS = "#2E7D32";
-
-function detailRow(label: string, value: string) {
-  return {
-    type: "box",
-    layout: "baseline",
-    spacing: "md",
-    margin: "sm",
-    contents: [
-      { type: "text", text: label, size: "sm", color: "#888888", flex: 2 },
-      { type: "text", text: value, size: "sm", color: "#222222", flex: 5, wrap: true, weight: "bold" },
-    ],
-  };
-}
-
 function detailRows(d: BookingDetails) {
   const tx = t();
   return [
-    detailRow(tx.rowService, `${d.service} (${tx.minutes(d.durationMinutes)})`),
-    ...(d.staffName ? [detailRow(tx.rowStaff, d.staffName)] : []),
-    detailRow(tx.rowDate, formatDate(d.date)),
-    detailRow(tx.rowTime, tx.timeRange(d.time, d.endTime)),
-    detailRow(tx.rowNickname, d.nickname),
-    detailRow(tx.rowPhone, d.phoneMasked),
+    ...(d.staffName ? [row(tx.rowStaff, d.staffName)] : []),
+    row(tx.rowNickname, d.nickname),
+    row(tx.rowPhone, d.phoneMasked),
   ];
 }
 
-function header(title: string, subtitle: string, color: string) {
+function body(d: BookingDetails, color: string, extra: unknown[] = []) {
+  const tx = t();
   return {
     type: "box",
     layout: "vertical",
-    backgroundColor: color,
-    paddingAll: "md",
+    paddingAll: "16px",
+    spacing: "md",
     contents: [
-      { type: "text", text: title, color: "#FFFFFF", weight: "bold", size: "md" },
-      { type: "text", text: subtitle, color: "#FFFFFFCC", size: "xs" },
+      whenBlock(formatDate(d.date), tx.timeRange(d.time, d.endTime), color),
+      { type: "box", layout: "vertical", spacing: "sm", contents: detailRows(d) },
+      ...extra,
     ],
   };
 }
 
-/** การ์ดสรุปก่อนจอง พร้อมปุ่มยืนยัน */
+/** A Google Calendar "add event" link for the booking, in Bangkok time. */
+function addToCalendarUrl(d: BookingDetails): string {
+  const stamp = (date: string, time: string) => `${date.replaceAll("-", "")}T${time.replace(":", "")}00`;
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `${d.service} – ${d.businessName}`,
+    dates: `${stamp(d.date, d.time)}/${stamp(d.date, d.endTime)}`,
+    ctz: "Asia/Bangkok",
+    details: d.staffName ? `${d.service} (${d.staffName})` : d.service,
+  });
+  return `https://calendar.google.com/calendar/render?${params}`;
+}
+
+/** The summary before booking, with Confirm and Change. */
 export async function buildReviewFlex(message: string, d: BookingDetails) {
+  const tx = t();
   const slot = encodeSlotValue(d.serviceId, d.staffId, d.date, d.time);
   const [confirmData, changeData] = await Promise.all([
     postbackData(CONFIRM_BOOKING_ACTION, slot),
     postbackData(CHANGE_BOOKING_ACTION, slot),
   ]);
-  const tx = t();
   return {
-    altText: message.slice(0, 400),
+    altText: `${tx.reviewTitle}: ${d.service} ${formatDate(d.date)} ${tx.time(d.time)}`.slice(0, 400) || message.slice(0, 400),
     contents: {
       type: "bubble",
-      header: header(tx.reviewTitle, tx.reviewSubtitle, ACCENT),
-      body: {
-        type: "box",
-        layout: "vertical",
-        contents: [
-          { type: "text", text: message, wrap: true, size: "sm" },
-          { type: "separator", margin: "lg" },
-          { type: "box", layout: "vertical", margin: "lg", contents: detailRows(d) },
-        ],
-      },
+      size: "mega",
+      header: header(tx.reviewTitle, d.service, ACCENT, tx.minutes(d.durationMinutes)),
+      body: body(d, ACCENT),
       footer: {
         type: "box",
         layout: "vertical",
         spacing: "sm",
+        paddingAll: "16px",
+        paddingTop: "0px",
         contents: [
           {
             type: "button",
@@ -93,13 +85,10 @@ export async function buildReviewFlex(message: string, d: BookingDetails) {
           },
           {
             type: "button",
-            style: "secondary",
-            action: {
-              type: "postback",
-              label: tx.change,
-              data: changeData,
-              displayText: tx.askChange,
-            },
+            style: "link",
+            height: "sm",
+            color: MUTED,
+            action: { type: "postback", label: tx.change, data: changeData, displayText: tx.askChange },
           },
         ],
       },
@@ -107,28 +96,30 @@ export async function buildReviewFlex(message: string, d: BookingDetails) {
   };
 }
 
-/** ใบยืนยันหลังจองสำเร็จ */
+/** The confirmation after booking. */
 export function buildBookedFlex(message: string, d: BookingDetails) {
   const tx = t();
+  const note = [
+    { type: "separator", color: LINE_COLOR },
+    { type: "text", text: tx.rescheduleNote(d.businessName, d.contact ?? ""), wrap: true, size: "xs", color: MUTED },
+  ];
   return {
-    altText: message.slice(0, 400),
+    altText: `${tx.bookedTitle} ${d.service} ${formatDate(d.date)} ${tx.time(d.time)}`.slice(0, 400) || message.slice(0, 400),
     contents: {
       type: "bubble",
-      header: header(tx.bookedTitle, d.businessName, SUCCESS),
-      body: {
+      size: "mega",
+      header: header(d.businessName, tx.bookedTitle, SUCCESS, `${d.service} · ${tx.minutes(d.durationMinutes)}`),
+      body: body(d, SUCCESS, note),
+      footer: {
         type: "box",
         layout: "vertical",
+        paddingAll: "16px",
+        paddingTop: "0px",
         contents: [
-          { type: "box", layout: "vertical", contents: detailRows(d) },
-          { type: "separator", margin: "lg" },
-          { type: "text", text: message, wrap: true, size: "sm", margin: "lg" },
           {
-            type: "text",
-            text: tx.rescheduleNote(d.businessName, d.contact ?? ""),
-            wrap: true,
-            size: "xs",
-            color: "#888888",
-            margin: "md",
+            type: "button",
+            style: "secondary",
+            action: { type: "uri", label: tx.addToCalendar, uri: addToCalendarUrl(d) },
           },
         ],
       },
