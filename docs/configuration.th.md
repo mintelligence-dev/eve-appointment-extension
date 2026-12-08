@@ -13,9 +13,11 @@
 | `GOOGLE_PRIVATE_KEY` | แนะนำ | ค่า `private_key` ในไฟล์ JSON key เดียวกัน ตั้งแต่ `-----BEGIN PRIVATE KEY-----` จนจบ |
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | ไม่บังคับ | แบบเดิม: JSON key ทั้งก้อนในบรรทัดเดียว ใช้แทน 2 ค่าข้างบนได้ |
 | `GOOGLE_CALENDAR_ID` | แนะนำ | calendar ที่ใช้เก็บนัด ถ้า[แยกหมอ/พนักงาน](google-sheet.th.md#แยกหมอพนักงาน-แท็บ-staff) จะเป็น calendar รวมที่เก็บสำเนาทุกนัดให้เจ้าของดู (ไม่ใส่ก็ได้) |
-| `CONFIG_SHEET_ID` | ไม่บังคับ | Google Sheet ที่เก็บข้อมูลร้าน (ดู [ตั้งค่าข้อมูลร้าน](google-sheet.th.md)) เว้นว่างหรือ `demo` = ใช้คลินิกสมมติ ปุ่ม Deploy กรอก `demo` ไว้ให้ ถ้าจะใช้ข้อมูลร้านเองให้เปลี่ยนเป็น Sheet ID |
+| `CONFIG_SHEET_ID` | ไม่บังคับ | Google Sheet ที่เก็บข้อมูลร้าน (ดู [ตั้งค่าข้อมูลร้าน](google-sheet.th.md)) เว้นว่างหรือ `demo` = ใช้คลินิกสมมติ `demo-en` = คลินิกเดียวกันภาษาอังกฤษ ปุ่ม Deploy กรอก `demo` ไว้ให้ ถ้าจะใช้ข้อมูลร้านเองให้เปลี่ยนเป็น Sheet ID |
 | `AI_GATEWAY_API_KEY` | ✅ | key ของ Vercel AI Gateway สำหรับโมเดล ควรตั้งงบไว้ บน Vercel ใช้ OIDC token ของ deployment แทนได้ แต่ไม่มีงบจำกัดของตัวเอง |
 | `AI_MODEL` | ไม่บังคับ | id แบบ `provider/model` ที่มีใน AI Gateway ค่าเริ่มต้น `anthropic/claude-sonnet-5` |
+| `APPOINTMENT_LANGUAGE` | ไม่บังคับ | `th` (ค่าเริ่มต้น) หรือ `en` ภาษาของการ์ด LINE และคำตอบของ agent ถ้าเป็น `en` ให้ใช้ร้านภาษาอังกฤษ (Sheet ของคุณ หรือ `CONFIG_SHEET_ID=demo-en`) |
+| `DEMO_RESET_BOOKINGS` | ไม่บังคับ | สำหรับ demo สาธารณะเท่านั้น: `true` = ลบนัดที่ agent สร้างใน `GOOGLE_CALENDAR_ID` ทุกคืนตี 3 (เวลาไทย) ไม่แตะ event ที่คนสร้างเอง ร้านจริงให้เว้นว่าง |
 
 > ถ้าไม่ใส่ค่า Google agent ยังรันได้ แต่จะตอบลูกค้าว่ายังตรวจสอบตารางไม่ได้ ถ้าไม่ใส่ค่า LINE agent ก็ยังรันได้ แต่ webhook ของ LINE จะตอบ 503 (รายละเอียดด้านล่าง)
 

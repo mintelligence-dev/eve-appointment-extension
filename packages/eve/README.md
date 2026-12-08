@@ -48,7 +48,8 @@ Turn off eve's optional default tools in `agent/agent.ts` (`defaultTools: false`
 | `google.clientEmail`, `google.privateKey` | none | The service account's `client_email` and `private_key`. Literal `\n` in the key is fine. |
 | `google.serviceAccountKey` | none | The whole JSON key on one line, used when the two above are empty. |
 | `calendarId` | none | The shop's calendar. Without a staff list, bookings go here; with one, it gets a copy of each booking. |
-| `configSheetId` | none | The Google Sheet with the shop's data. Empty or `demo` uses a made-up clinic. |
+| `configSheetId` | none | The Google Sheet with the shop's data. Empty or `demo` uses a made-up clinic; `demo-en` is the same clinic in English (core 0.2.0 or later). |
+| `language` | `th` | `th` or `en`: the language of the cards, of the text a card button sends, and of the agent's answers. With `en`, use an English shop (a Sheet, or `demo-en`). Since 0.3.0. |
 | `botName` | `ผู้ช่วยนัดหมาย` | No longer used since 0.2.0; kept so existing mounts still parse. |
 
 Every Google setting is optional, so the agent starts without them and tells customers it can't check the calendar yet. Share the calendars with the service account ("Make changes to events") and the Sheet with it as Viewer.

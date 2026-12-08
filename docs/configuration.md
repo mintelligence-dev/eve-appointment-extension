@@ -12,9 +12,11 @@ Every value is a secret. **Never commit them.** For local runs, put them in `.en
 | `GOOGLE_PRIVATE_KEY` | Recommended | `private_key` from the same JSON key, from `-----BEGIN PRIVATE KEY-----` to the end |
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | Optional | Older form: the whole JSON key on one line, instead of the 2 values above |
 | `GOOGLE_CALENDAR_ID` | Recommended | The calendar that holds bookings. If you [split doctors/staff](google-sheet.md#doctors-and-staff-staff-tab), it becomes a combined calendar holding a copy of every booking for the owner (optional) |
-| `CONFIG_SHEET_ID` | Optional | The Google Sheet with the shop data (see [Shop data](google-sheet.md)). Empty or `demo` = the made-up clinic. The Deploy button pre-fills `demo`; replace it with your Sheet ID to use your own data |
+| `CONFIG_SHEET_ID` | Optional | The Google Sheet with the shop data (see [Shop data](google-sheet.md)). Empty or `demo` = the made-up clinic; `demo-en` = the same clinic in English. The Deploy button pre-fills `demo`; replace it with your Sheet ID to use your own data |
 | `AI_GATEWAY_API_KEY` | ✅ | A Vercel AI Gateway key for the model. Give it a spending limit. On Vercel the deployment's OIDC token also works, without a limit of its own |
 | `AI_MODEL` | Optional | Any `provider/model` id in the AI Gateway catalog. Default `anthropic/claude-sonnet-5` |
+| `APPOINTMENT_LANGUAGE` | Optional | `th` (default) or `en`: the language of the LINE cards and of the agent's answers. With `en`, use an English shop (your Sheet, or `CONFIG_SHEET_ID=demo-en`) |
+| `DEMO_RESET_BOOKINGS` | Optional | Public demos only: `true` deletes the bookings the agent made in `GOOGLE_CALENDAR_ID` every night at 03:00 Bangkok time. Events people added by hand are never touched. Leave empty for a real shop |
 
 > Without the Google values the agent still runs, but tells customers it cannot check the schedule yet. Without the LINE values the agent also runs, but its LINE webhook answers 503 (details below).
 

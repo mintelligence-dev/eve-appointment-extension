@@ -12,6 +12,7 @@ This is the agent the repository's **Deploy with Vercel** button installs. It is
 | `agent/extensions/appointment.ts` | Mounts the extension with that config. The file name is the prefix, so the tools are `appointment__list_staff` and so on, and the channel is `appointment__line` at `/eve/v1/line`. | Rarely |
 | `agent/agent.ts` | The model, through Vercel AI Gateway: `AI_MODEL`, or `anthropic/claude-sonnet-5` by default. Also sets `defaultTools: false`, so customers can't steer the model into shell, file or web tools. | You want another default model |
 | `agent/instructions.md` | The persona and tone only: a polite Thai booking assistant that says it is an AI. The booking steps and rules come from the extension. | You want a different voice |
+| `agent/schedules/demo-reset.ts` | For public demos: every night at 03:00 Bangkok time, deletes the bookings the agent made. Runs only with `DEMO_RESET_BOOKINGS=true`, and never touches events people added | – |
 | `agent/channels/eve.ts` | eve's own HTTP session API, for the `eve` terminal UI and for your Vercel deployments. In production it rejects browser requests (`placeholderAuth()`). | You add a web chat with real auth |
 | `.env.example` | Every environment variable, with where to find each one | – |
 | `package.json` · `vercel.json` · `tsconfig.json` | npm workspace member. The `build` script builds `packages/core` first, then runs `eve build`. | – |
@@ -91,6 +92,8 @@ Use the **Deploy with Vercel** button in the [repository README](../../README.md
 | `GOOGLE_CALENDAR_ID` | for booking | Same as above |
 | `CONFIG_SHEET_ID` | no | Empty or `demo` uses the made-up clinic, "คลินิกทำหน้า" |
 | `AI_MODEL` | no | `anthropic/claude-sonnet-5` |
+| `APPOINTMENT_LANGUAGE` | no | `th`. With `en`, the cards, buttons and answers are English (pair it with `CONFIG_SHEET_ID=demo-en` or an English Sheet) |
+| `DEMO_RESET_BOOKINGS` | no | With `true`, the agent's bookings are deleted every night at 03:00, for public demos (`agent/schedules/demo-reset.ts`) |
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | no | An older form: the whole JSON key on one line, in place of the two Google values above |
 
 Where to find each value: [docs/configuration.md](../../docs/configuration.md). Redeploy after changing any of them.
@@ -99,6 +102,7 @@ Where to find each value: [docs/configuration.md](../../docs/configuration.md). 
 
 - **Another shop:** copy the [Sheet template](../../templates/business-config-template.xlsx), fill it in, share it with the service account, and set `CONFIG_SHEET_ID`. No code change and no redeploy after the first one. See [Shop data](../../docs/google-sheet.md).
 - **Another voice:** edit `agent/instructions.md`. Keep the booking rules out of it, because they come from the extension and apply to every shop.
+- **In English:** set `APPOINTMENT_LANGUAGE=en` and use `CONFIG_SHEET_ID=demo-en` (the made-up clinic in English) or a Sheet filled in English.
 - **Another model:** set `AI_MODEL` to any `provider/model` id on AI Gateway, e.g. `anthropic/claude-haiku-5.5`.
 - **In an agent you already have:** skip this folder. `npm install @mintelligence/eve-appointment` and copy `agent/extensions/appointment.ts`, as in the [Quick start](../../README.md#quick-start-add-it-to-your-agent).
 

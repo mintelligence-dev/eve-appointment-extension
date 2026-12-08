@@ -15,6 +15,8 @@ export const appointmentConfig = {
     serviceAccountKey: env("GOOGLE_SERVICE_ACCOUNT_KEY"),
   },
   calendarId: env("GOOGLE_CALENDAR_ID"),
-  /** Empty or "demo" uses the made-up demo clinic. */
+  /** Empty or "demo" uses the made-up demo clinic; "demo-en" is the same clinic in English. */
   configSheetId: env("CONFIG_SHEET_ID"),
+  /** "th" (default) or "en": the language of the LINE cards and of the agent's answers. */
+  language: env("APPOINTMENT_LANGUAGE") === "en" ? ("en" as const) : ("th" as const),
 };
