@@ -62,6 +62,7 @@ const TEXT = {
       `ยืนยันการจอง${service}${withStaff} ${date} เวลา ${time} น.`,
     askChange: "ขอเปลี่ยนวันเวลานัดค่ะ",
     cleared: "ล้างประวัติการสนทนาแล้วค่ะ เริ่มคุยใหม่ได้เลยนะคะ",
+    failed: "ขออภัยค่ะ ตอนนี้ระบบขัดข้องชั่วคราว รบกวนส่งข้อความอีกครั้งในอีกสักครู่นะคะ",
   },
   en: {
     minutes: (n: number) => `${n} min`,
@@ -95,6 +96,7 @@ const TEXT = {
       `I confirm the booking: ${service}${withStaff} on ${date} at ${time}`,
     askChange: "I'd like to change the date or time",
     cleared: "Done, I've cleared our chat. We can start again whenever you like.",
+    failed: "Sorry, I'm having trouble right now. Please send your message again in a moment.",
   },
 } as const;
 
