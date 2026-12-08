@@ -25,7 +25,7 @@
 
 ### ตั้งค่า `.env.local`
 
-สร้างไฟล์ `.env.local` ที่ root ของโปรเจกต์:
+สร้างไฟล์ `.env.local` ใน `examples/appointment-agent/` (คัดลอกจาก `.env.example` ในโฟลเดอร์เดียวกัน):
 
 ```bash
 LINE_CHANNEL_SECRET=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -63,7 +63,7 @@ LINE_CHANNEL_ACCESS_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 | 3 | มี `AI_GATEWAY_API_KEY` / `VERCEL_OIDC_TOKEN` หรือรันบน Vercel | AI Gateway | `openai/gpt-5.6-luna` |
 | 4 | ไม่มี key เลย | ChatGPT subscription | `gpt-5.6-luna` |
 
-- **เทส local:** เว้น `AI_PROVIDER` ว่างและไม่ใส่ key ระบบจะใช้ ChatGPT subscription ตามข้อ 4 (ดูวิธี `/login` ใน [เริ่มใช้งาน](../README.th.md#เริ่มใช้งาน))
+- **เทส local:** เว้น `AI_PROVIDER` ว่างและไม่ใส่ key ระบบจะใช้ ChatGPT subscription ตามข้อ 4 (ดูวิธี `/login` ใน [พัฒนาต่อ](../README.th.md#พัฒนาต่อ))
 - ChatGPT subscription ใช้บน server ไม่ได้
 - ถ้ารัน `npx eve link` แล้ว env ที่ดึงมาอาจมี `VERCEL_OIDC_TOKEN` ทำให้ local เปลี่ยนไปใช้ Gateway แทน ChatGPT
 - ต้อง restart `npm run dev` หลังแก้ env และต้อง Redeploy บน Vercel

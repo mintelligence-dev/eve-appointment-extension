@@ -1,101 +1,79 @@
 # eve Appointment Extension
 
-An AI booking assistant on LINE for appointment-based businesses (clinics, barbers, spas…). It books into Google Calendar, and each shop is configured from a Google Sheet with no code changes. Built on [eve](https://eve.dev).
-
-Use it in one of two ways: deploy the ready-made agent in this repository with the button below, or [mount the extension](#use-it-in-your-own-eve-agent) in an eve agent you already have.
+Take bookings on a LINE Official Account for appointment-based businesses (clinics, barbers, spas…). Customers pick a service, a person and a time from Flex cards, and the booking goes into Google Calendar. Each shop is set up from a Google Sheet with no code changes. Built for [eve](https://eve.dev) agents, with a made-up clinic as the example.
 
 [![CI](https://github.com/mintelligence-dev/eve-appointment-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/mintelligence-dev/eve-appointment-extension/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/@mintelligence/eve-appointment?label=npm%20%40mintelligence%2Feve-appointment)](https://www.npmjs.com/package/@mintelligence/eve-appointment)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![eve](https://img.shields.io/badge/eve-1.5-black)](https://eve.dev)
-[![Node](https://img.shields.io/badge/Node-24.x-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![LINE](https://img.shields.io/badge/LINE-Messaging%20API-06C755?logo=line&logoColor=white)](https://developers.line.biz/en/docs/messaging-api/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-
-> Renamed: the packages were `@eve-appointment-extension/eve` and `@eve-appointment-extension/core`; they are now `@mintelligence/eve-appointment` and `@mintelligence/eve-appointment-core`, the same code. The old names are deprecated on npm.
-[![LINE](https://img.shields.io/badge/LINE-Messaging%20API-06c755?logo=line&logoColor=white)](https://developers.line.biz/en/docs/messaging-api/)
+[![eve on npm](https://img.shields.io/npm/v/@mintelligence/eve-appointment?label=eve)](https://www.npmjs.com/package/@mintelligence/eve-appointment)
+[![core on npm](https://img.shields.io/npm/v/@mintelligence/eve-appointment-core?label=core)](https://www.npmjs.com/package/@mintelligence/eve-appointment-core)
 
 **English** · [ภาษาไทย](README.th.md)
 
 > **This is a PoC. Use made-up data only, never real customer data:** messages pass through the model provider (PDPA).
 
-Deploy your own copy. The button asks for your LINE channel, Google service account and calendar, and an AI key ([step by step](docs/deploy.md)):
+Deploy your own copy of the example agent. The button asks for your LINE channel, a Google service account and calendar, and an AI key ([step by step](#deploy-the-example-agent)):
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension&root-directory=examples%2Fappointment-agent&project-name=clinic-appointment&repository-name=clinic-appointment&env=LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN,GOOGLE_CLIENT_EMAIL,GOOGLE_PRIVATE_KEY,GOOGLE_CALENDAR_ID,CONFIG_SHEET_ID,AI_PROVIDER,AI_API_KEY&envDefaults=%7B%22CONFIG_SHEET_ID%22%3A%22demo%22%2C%22AI_PROVIDER%22%3A%22anthropic%22%7D&envDescription=LINE%20Messaging%20API%20credentials%2C%20Google%20service%20account%2C%20Google%20Calendar%20ID%2C%20shop-data%20Google%20Sheet%20ID%20%28or%20demo%29%2C%20and%20an%20AI%20key.%20AI_PROVIDER%20is%20anthropic%2C%20openai%20or%20gateway.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension%2Fblob%2Fmain%2Fdocs%2Fconfiguration.md)
 
-## What it does
+> The packages were renamed: `@eve-appointment-extension/eve` is now `@mintelligence/eve-appointment`, and `@eve-appointment-extension/core` is now `@mintelligence/eve-appointment-core`. See the [changelog](CHANGELOG.md).
 
-1. **Takes bookings in LINE.** Customers pick a service, a doctor/staff member and a time from Flex cards, then review a summary before confirming.
-2. **Books into Google Calendar.** Free slots come from real events, double bookings are prevented, and each doctor/staff member can have their own calendar.
-3. **Configures the shop from a Google Sheet:** name, services, opening hours, closed days and shop-specific rules. Edits apply within 1 minute, with no redeploy.
-4. **Closes on Thai public holidays automatically**, with per-day closed/open overrides in the `closures` tab.
-5. **Works with several AI providers:** set `AI_PROVIDER` to Anthropic · OpenAI · Vercel AI Gateway and add `AI_API_KEY`, or use a ChatGPT subscription for local testing.
+## What is in this repository
 
-## Docs
+| | What it is | How to use it |
+|---|---|---|
+| [`packages/eve`](packages/eve) | The eve extension: a LINE channel, the four booking tools, the booking instructions and the Flex cards (pick a person, pick a time, booking summary) | `npm install @mintelligence/eve-appointment`, then mount it ([Quick start](#quick-start-add-it-to-your-agent)) |
+| [`packages/core`](packages/core) | The booking rules on their own, with no LINE or eve dependency: free-slot maths, Thai public holidays, shop data from a Google Sheet, staff calendars and booking checks | `npm install @mintelligence/eve-appointment-core` |
+| [`examples/appointment-agent`](examples/appointment-agent) | A ready-made booking agent built on the extension: persona, model choice and settings from environment variables | [Deploy your own copy](#deploy-the-example-agent) |
+| [`templates/`](templates) | The shop-data Sheet template | [Set up shop data](#set-up-shop-data-google-sheet) |
+| [`docs/`](docs) | Step-by-step guides, in English (`*.md`) and Thai (`*.th.md`) | Linked from each section below |
 
-| Topic | What it covers |
-|---|---|
-| [Environment variables and model selection](docs/configuration.md) | Every secret · `.env.local` · provider order |
-| [LINE setup](docs/line.md) | OA Manager · cloudflared tunnel · Webhook URL · troubleshooting |
-| [Google Calendar setup](docs/google-calendar.md) | Service Account · sharing calendars · slot rules · troubleshooting |
-| [Shop data (Google Sheet)](docs/google-sheet.md) | Template · `settings` `services` `staff` `closures` tabs · troubleshooting |
-| [Deploy to Vercel](docs/deploy.md) | Deploy button · CLI · after deploying |
+## How it works
 
-Each guide has an English page and a Thai page (`*.th.md`). This file is a summary.
-
-## Requirements
-
-| You need | For |
-|---|---|
-| Node.js **24.x** | Running eve (Homebrew: `brew install node@24`) |
-| A LINE Official Account with the Messaging API on | Talking to customers · always required, even for terminal-only testing |
-| A Google Cloud project + Service Account | Reading/writing Calendar and reading the Sheet |
-| A ChatGPT account or a model API key | Without a key, local testing uses a ChatGPT subscription |
-| `cloudflared` | Tunnelling LINE webhooks to your machine (`brew install cloudflared`) |
-| A Vercel account | Deploying |
-
-## Getting started
-
-```bash
-npm install
-cp examples/appointment-agent/.env.example examples/appointment-agent/.env.local # add LINE_CHANNEL_SECRET and LINE_CHANNEL_ACCESS_TOKEN
-npm run dev                      # dev server at http://127.0.0.1:2000
+```
+customer ── LINE ──▶ /eve/v1/line ── adapter: signature check · drops redelivered events
+                          │
+                          ├─ card buttons (pick a person / a time / confirm) ──▶ passed to the agent as the customer's answer
+                          │
+                          └─ eve agent ── list_staff · get_available_slots · review_booking · book_appointment
+                                  │                                   │
+                                  │ shop data every turn              │ free/busy · create event
+                                  ▼                                   ▼
+                          Google Sheet (1-minute cache)        Google Calendar (shop / per person)
+                                                                      │
+customer ◀── answer + Flex card (reply) ◀─────────────────────────────┘
 ```
 
-- **First run without a model key:** type `/login` in the TUI → choose **ChatGPT Subscription** → log in in the browser, then chat with the agent in the terminal. eve reloads when files in `examples/appointment-agent/agent/` or `packages/` change.
-- **Chat through LINE:** open a tunnel with `cloudflared tunnel --url http://localhost:2000` and set the Webhook URL to `<URL>/eve/v1/line`. See [LINE setup](docs/line.md).
-- **Book into a real calendar:** set `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_CALENDAR_ID`. See [Google Calendar setup](docs/google-calendar.md). Without them the agent still runs but tells customers it cannot check the schedule yet.
-- **Your own shop data:** set `CONFIG_SHEET_ID`. See [Shop data](docs/google-sheet.md). Without it the agent uses a made-up clinic, "คลินิกทำหน้า".
+1. **Takes bookings in LINE.** The agent asks for the service, then shows a card to pick a doctor/staff member (when the shop splits them) and a card of free times. Customers tap instead of typing.
+2. **Confirms before booking.** `review_booking` checks everything and shows a summary card with **Confirm** / **Change**. Only the confirm button leads to `book_appointment`, which checks the time again before writing.
+3. **Books into Google Calendar.** Free slots come from real events. Each person can have their own calendar, with a copy of every booking in the shop's combined calendar.
+4. **Sets up each shop from a Google Sheet:** name, services and their length, opening hours, closed days, staff and shop rules. Edits apply within 1 minute, with no redeploy. Without a Sheet it uses a made-up clinic.
+5. **Closes on Thai public holidays automatically**, with per-day closed/open overrides in the `closures` tab.
+6. **Works with several AI providers:** Anthropic, OpenAI or Vercel AI Gateway, chosen with `AI_PROVIDER`.
 
-## Environment variables
+## Safeguards
 
-| Variable | Required | For |
-|---|---|---|
-| `LINE_CHANNEL_SECRET` · `LINE_CHANNEL_ACCESS_TOKEN` | ✅ | Verifying webhook signatures and sending replies |
-| `GOOGLE_CLIENT_EMAIL` · `GOOGLE_PRIVATE_KEY` · `GOOGLE_CALENDAR_ID` | Recommended | Reading free slots and booking |
-| `CONFIG_SHEET_ID` | Optional | The shop-data Google Sheet. Empty or `demo` = the made-up clinic (the Deploy button pre-fills `demo`) |
-| `AI_PROVIDER` · `AI_API_KEY` | ✅ when deploying | `anthropic` · `openai` · `gateway` and that provider's key (`gateway` reaches many providers with one key) |
-| `AI_MODEL` | Optional | Changes the model, e.g. `claude-haiku-5.5` or `anthropic/claude-sonnet-5` (gateway) |
-
-Every value is a secret. **Never commit them.** Where to find each value and how the model is chosen: [docs/configuration.md](docs/configuration.md).
-
-## Commands
-
-| Command | |
+| Rule | How it is enforced |
 |---|---|
-| `npm install` | Install dependencies |
-| `npm run dev` | Dev server + TUI at `http://127.0.0.1:2000` |
-| `npm run typecheck` | Build the packages and type-check everything with `tsc` |
-| `npm test` | Run the unit tests (free-slot maths, no keys needed) |
-| `npm run build` | Build `core`, then the agent and extension with eve |
-| `cd examples/appointment-agent && npx eve deploy --non-interactive --yes` | Deploy to Vercel · see [docs/deploy.md](docs/deploy.md) |
+| Forged webhooks are rejected | The adapter checks `x-line-signature` with `LINE_CHANNEL_SECRET`. Events LINE redelivers are dropped by `webhookEventId`. |
+| The agent never invents free times or a booking | Free times come only from `get_available_slots`. If a tool answers `ok: false`, the agent says it cannot check the schedule and gives the shop's contact. It never says "booked" before `book_appointment` returns `ok: true` (rules in `packages/eve/extension/instructions/1-booking.md`). |
+| Nothing is booked without the customer's confirmation | `review_booking` writes nothing. `book_appointment` runs after the customer confirms, and checks the time again, because someone else may have taken it in between. |
+| One time slot never becomes two bookings | The event id is derived from the calendar and the start time, so Google refuses a second booking at the same time (409). The same customer retrying gets their existing booking back; anyone else gets "slot taken" and other times. |
+| Only the data a booking needs | The agent asks for a nickname and a phone number only, never an ID card number or address. Tool results and cards show the phone number masked. |
+| Customers cannot steer the model outside booking | eve's optional default tools (bash, files, web fetch and search) are off with `defaultTools: false`, so the model only has the four booking tools. |
+| A broken Sheet never misleads customers | A wrong value keeps the last valid shop data and logs the row. If the Sheet cannot be read at all, the agent says the system is unavailable instead of offering the made-up clinic's services. |
 
-## Use it in your own eve agent
+## Quick start: add it to your agent
 
-The booking assistant is the eve extension [`@mintelligence/eve-appointment`](packages/eve). Install it and mount it with a file under `agent/extensions/`:
+Already have an eve agent? Install the extension:
 
 ```bash
 npm install @mintelligence/eve-appointment
 ```
+
+Then mount it with one file:
 
 ```ts
 // agent/extensions/appointment.ts
@@ -106,71 +84,139 @@ export default appointment({
     clientEmail: process.env.GOOGLE_CLIENT_EMAIL,
     privateKey: process.env.GOOGLE_PRIVATE_KEY,
   },
-  calendarId: process.env.GOOGLE_CALENDAR_ID,
-  configSheetId: process.env.CONFIG_SHEET_ID,
+  calendarId: process.env.GOOGLE_CALENDAR_ID,   // leave out: the agent says it cannot check the schedule yet
+  configSheetId: process.env.CONFIG_SHEET_ID,   // leave out or "demo": the made-up clinic
 });
 ```
 
-The agent gets the LINE channel at `/eve/v1/line`, the four booking tools (`appointment__list_staff`, `appointment__get_available_slots`, `appointment__review_booking`, `appointment__book_appointment`) and the booking instructions. [packages/eve/README.md](packages/eve/README.md) lists every setting. The booking rules without eve or LINE are in [`@mintelligence/eve-appointment-core`](packages/core).
+Your agent gets the `appointment__line` channel (webhook at `/eve/v1/line`), the `appointment__list_staff`, `appointment__get_available_slots`, `appointment__review_booking` and `appointment__book_appointment` tools, and the booking instructions. The extension only describes the booking flow; your agent keeps its own identity and model. Set `LINE_CHANNEL_ACCESS_TOKEN` and `LINE_CHANNEL_SECRET` in the agent's environment, and turn off eve's optional default tools with `defaultTools: false` in `agent/agent.ts`, because anyone who adds the account can talk to it.
 
-## Project layout
+[`examples/appointment-agent/appointment.config.ts`](examples/appointment-agent/appointment.config.ts) sets every value from environment variables. Every setting is described in [`packages/eve`](packages/eve).
+
+Needs eve 1.4 or later and Node.js 24.
+
+## Deploy the example agent
+
+1. Click **Deploy with Vercel** and sign in.
+2. Fill in the values (see [the table below](#values-asked-for-on-deploy)) and deploy. Keep `CONFIG_SHEET_ID` as `demo` to start with the made-up clinic.
+3. In LINE Official Account Manager → **Settings → Response settings**, turn on **Webhooks** and turn off **Auto-response messages**, or LINE's canned replies will compete with the agent.
+4. In LINE Developers Console → your channel → **Messaging API**, set the **Webhook URL** to `https://<your-domain>/eve/v1/line`, press **Verify**, and turn on **Use webhook**. If Deployment Protection is on for Production, LINE cannot reach the webhook.
+5. (Optional) To book into a real calendar, follow [Set up Google Calendar](#set-up-google-calendar).
+6. (Optional) To use your own shop's services and hours, follow [Set up shop data](#set-up-shop-data-google-sheet).
+7. **Redeploy** after changing variables, then add the bot as a friend with the QR code on the Messaging API tab and ask for a booking.
+
+The CLI way, and what to check afterwards, is in [docs/deploy.md](docs/deploy.md).
+
+### Values asked for on deploy
+
+| Variable | What it is | Where to get it |
+|---|---|---|
+| `LINE_CHANNEL_SECRET` | Verifies webhook signatures. **Required, or the app does not start** | LINE Developers Console → channel → Basic settings → **Channel secret** |
+| `LINE_CHANNEL_ACCESS_TOKEN` | Token for sending LINE messages. **Required** | LINE Developers Console → channel → Messaging API → **Channel access token (long-lived)** → Issue |
+| `AI_PROVIDER` | `anthropic` (pre-filled), `openai` or `gateway` | Your choice ([model selection](docs/configuration.md#model-selection)) |
+| `AI_API_KEY` | The key for that provider | Claude Console, OpenAI Platform, or Vercel → AI Gateway |
+| `GOOGLE_CLIENT_EMAIL` | The service account that reads the Sheet and writes the calendar | `client_email` in the service account's JSON key ([Set up Google Calendar](#set-up-google-calendar)) |
+| `GOOGLE_PRIVATE_KEY` | That service account's key | `private_key` in the same JSON key, the whole value |
+| `GOOGLE_CALENDAR_ID` | The calendar that holds bookings | Google Calendar → the calendar's settings → **Integrate calendar** → Calendar ID |
+| `CONFIG_SHEET_ID` | The shop-data Sheet; `demo` (pre-filled) = the made-up clinic | The ID in the Sheet's URL ([Set up shop data](#set-up-shop-data-google-sheet)) |
+
+The Google values can stay empty on a first try: the agent still answers, but tells customers it cannot check the schedule yet. Since September 2024 a Messaging API channel can no longer be created directly in LINE Developers Console: create a LINE Official Account in [LINE Official Account Manager](https://manager.line.biz/) and enable the Messaging API from there.
+
+## Set up Google Calendar
+
+Once, in Google Cloud Console and Google Calendar ([full guide](docs/google-calendar.md)):
+
+1. Enable the **Google Calendar API** (and the **Google Sheets API** if you will use your own Sheet).
+2. Create a **service account** (no role needed) and download a **JSON key**. Never commit the key file.
+3. Create a calendar for bookings, share it with the service account's `client_email` with **Make changes to events**, and copy its **Calendar ID**.
+4. Set `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_CALENDAR_ID`, then **Redeploy**.
+
+Any event not marked **Free** blocks that time, so you can block a lunch break with a normal event.
+
+## Set up shop data (Google Sheet)
+
+([full guide](docs/google-sheet.md))
+
+1. Upload [`templates/business-config-template.xlsx`](templates/business-config-template.xlsx) to Google Drive and save it as a Google Sheet.
+2. Fill in the `settings` and `services` tabs, `staff` if each doctor/staff member has their own calendar, and `closures` for special closed/open days. Do not rename the tabs or headers.
+3. Share the Sheet with the service account's `client_email` as **Viewer**.
+4. Set `CONFIG_SHEET_ID` to the ID in the Sheet's URL and **Redeploy** once. After that, edits to the Sheet apply within 1 minute.
+
+## The example agent
+
+### Environment variables
+
+Every variable is described in [`.env.example`](examples/appointment-agent/.env.example) and [docs/configuration.md](docs/configuration.md). **Never commit `.env.local` or real values.** Required: `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN` (without them the app does not start, even for terminal-only testing), and a model: `AI_PROVIDER` + `AI_API_KEY`. For a real calendar: `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_CALENDAR_ID` (or the older `GOOGLE_SERVICE_ACCOUNT_KEY`, the whole JSON on one line). For your own shop: `CONFIG_SHEET_ID`. Optional: `AI_MODEL` to change the model within the provider. Changes in Vercel take effect after a **Redeploy**.
+
+### Costs
+
+**LINE:** replies are free; pushes count against the LINE Official Account plan's monthly quota. Chat state lives in memory, so when a reply lands on a different serverless instance than the one that kept the reply token, it goes out as a push.
+
+**Model:** charged per token by the provider you choose; **not yet measured from live use**.
+
+**Other services:** the Google Calendar and Sheets APIs are free within their quotas. The Vercel Hobby plan is fine for trying it out, but commercial use requires Pro.
+
+## Develop
+
+Requires **Node.js 24**.
+
+```bash
+npm install                                     # the whole workspace
+cp examples/appointment-agent/.env.example examples/appointment-agent/.env.local   # add the LINE values at least
+npm run dev                                     # eve dev on http://127.0.0.1:2000
+cloudflared tunnel --url http://localhost:2000  # LINE only calls HTTPS
+```
+
+Then set the channel's Webhook URL to `https://<tunnel>/eve/v1/line` ([LINE setup](docs/line.md)). Without a model key, type `/login` in the TUI and choose **ChatGPT Subscription** to test locally.
+
+| Command | |
+|---|---|
+| `npm run dev` | Run the example agent locally (builds core first) |
+| `npm test` | Unit tests for `packages/core` (free-slot maths, no keys needed) |
+| `npm run typecheck` | Type-check the whole workspace |
+| `npm run build` | Build core, the extension and the example agent |
+| `npm run deploy -w appointment-agent` | Deploy the example agent to Vercel production (`eve deploy`) |
 
 ```
 packages/
-├── core/                         # @mintelligence/eve-appointment-core: booking rules, no eve or LINE
-│   ├── src/
-│   │   ├── settings.ts           # Google credentials, shop calendar and Sheet ID, set by the app
-│   │   ├── config.ts             # loads shop data from the Sheet (1-minute cache) or defaults
-│   │   ├── config-schema.ts      # shop-data shape, defaults and Sheet validation
-│   │   ├── google.ts             # Service Account shared by Calendar and Sheets
-│   │   ├── slots.ts              # free-slot maths (no network)
-│   │   ├── calendar.ts           # Google Calendar client
-│   │   ├── staff.ts              # picks the doctor/staff member and their calendar
-│   │   ├── holidays.ts           # holiday calendar (6-hour cache) + closures overrides
-│   │   └── booking.ts            # booking checks shared by review and book
-│   └── test/                     # unit tests that need no network (npm test)
-└── eve/                          # @mintelligence/eve-appointment: the eve extension
-    └── extension/
-        ├── extension.ts          # mount settings
-        ├── instructions/         # booking steps and rules, shop data and the current time every turn
-        ├── channels/line.ts      # LINE channel via Chat SDK → webhook /eve/v1/line
-        ├── tools/                # list_staff · get_available_slots · review_booking · book_appointment
-        └── lib/*-flex.ts         # LINE cards: pick a person / pick a time / booking summary
-examples/
-└── appointment-agent/            # the example agent the Deploy button installs (Vercel root directory)
-    ├── appointment.config.ts     # extension settings, read from environment variables
-    └── agent/
-        ├── agent.ts              # picks the model from the available API keys
-        ├── instructions.md       # persona and tone
-        ├── channels/eve.ts       # eve HTTP session API + TUI
-        └── extensions/appointment.ts  # mounts the extension with appointment.config.ts
-docs/                             # setup guides (English *.md · Thai *.th.md)
-templates/
-└── business-config-template.xlsx # shop-data template to upload as a Google Sheet
+  core/                          @mintelligence/eve-appointment-core · no LINE or eve dependency · unit tested
+    src/settings.ts              Google credentials, shop calendar and Sheet ID, set by the app
+    src/config.ts                shop data from the Sheet (1-minute cache) or the made-up clinic
+    src/config-schema.ts         shop-data shape, defaults and Sheet validation
+    src/slots.ts                 free-slot maths (no network)
+    src/calendar.ts              Google Calendar: busy times, bookings, the combined calendar
+    src/staff.ts                 picks the doctor/staff member and their calendar
+    src/holidays.ts              Thai public holidays (6-hour cache) + closures overrides
+    src/booking.ts               booking checks shared by review and book
+  eve/                           @mintelligence/eve-appointment · the extension an agent mounts
+    extension/extension.ts       config: Google credentials, calendar, Sheet, bot name
+    extension/channels/line.ts   the LINE channel: cards on tool results, card buttons, "start over"
+    extension/tools/             list_staff · get_available_slots · review_booking · book_appointment
+    extension/instructions/      booking steps and rules, shop data and the current time every turn
+    extension/lib/               the Flex cards and postback encoding
+examples/appointment-agent/      the example agent, what the Deploy button installs
+  appointment.config.ts          extension settings, read from environment variables
+  agent/agent.ts                 the model (AI_PROVIDER) and defaultTools: false
+  agent/extensions/appointment.ts  mounts the extension with the config above
+  agent/instructions.md          persona and tone
+  .env.example                   every environment variable
+templates/                       the shop-data Sheet template
+docs/                            setup guides (English *.md · Thai *.th.md)
 ```
 
-## Known limitations
+Built with [eve](https://eve.dev) · Vercel AI SDK 7 · Vercel [Chat SDK](https://chat-sdk.dev) 4 with [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · LINE Messaging API · Google Calendar and Sheets APIs · Zod 4 · TypeScript 7.
 
-- **Made-up data only.** Never enter real names, phone numbers or customer data: messages pass through the model provider (PDPA).
-- **Chat SDK state lives in memory** and is lost on restart. Production needs durable state (Redis/Upstash): the LINE adapter keeps reply tokens and handled event IDs there, and an instance that can't see the reply token sends with the metered Push API instead.
+## Limits
+
+- **Made-up data only.** Messages pass through the model provider (PDPA).
+- **Chat state lives in memory** and is lost on restart or a cold start. Production needs durable state (Redis/Upstash) for reply tokens and handled event IDs.
 - **One booking at a time per calendar.** Any event not marked Free blocks that time.
-- **Cancel or move a booking in the doctor/staff member's own calendar.** Edits in the combined calendar do not sync back.
-- Model costs depend on the provider in use.
-
-## Tech stack
-
-[eve](https://eve.dev) · TypeScript · Node 24 · [Vercel Chat SDK](https://eve.dev/docs/channels/chat-sdk) + [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · Google Calendar API · Google Sheets API · Vercel
-
-## Learn more
-
-- [eve documentation](https://eve.dev/docs)
-- [eve Chat SDK channel](https://eve.dev/docs/channels/chat-sdk)
-- [LINE Messaging API](https://developers.line.biz/en/docs/messaging-api/)
-- [@mintelligence/chat-adapter-line](https://github.com/mintelligence-dev/chat-adapter-line)
+- **Cancel or move a booking in the doctor/staff member's own calendar.** Edits in the combined calendar do not sync back, and the agent cannot cancel or move bookings yet.
+- **Automated tests cover the free-slot maths in `packages/core` only.** The LINE channel and the tools are checked by hand.
 
 ## Contributing
 
-Issues and pull requests are welcome, in English or Thai. Run `npm run typecheck`, `npm test` and `npm run build` before opening a pull request, and open an issue first for larger changes. Never commit keys or `.env.local`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules, the [Code of Conduct](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
+Issues and pull requests are welcome, in English or Thai. Please make sure `npm run typecheck`, `npm test` and `npm run build` pass before opening a PR, and open an issue first for larger changes. Never commit keys or `.env.local`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules, the [Code of Conduct](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
 
 ## Contributors
 

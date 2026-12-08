@@ -24,7 +24,7 @@ Every value is a secret. **Never commit them.** For local runs, put them in `.en
 
 ### Setting up `.env.local`
 
-Create `.env.local` in the project root:
+Create `.env.local` in `examples/appointment-agent/` (copy `.env.example` there):
 
 ```bash
 LINE_CHANNEL_SECRET=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -62,7 +62,7 @@ For `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_CALENDAR_ID`, see [G
 | 3 | `AI_GATEWAY_API_KEY` / `VERCEL_OIDC_TOKEN` is set, or running on Vercel | AI Gateway | `openai/gpt-5.6-luna` |
 | 4 | No key at all | ChatGPT subscription | `gpt-5.6-luna` |
 
-- **Local testing:** leave `AI_PROVIDER` empty and set no key to use a ChatGPT subscription (option 4; see `/login` in [Getting started](../README.md#getting-started)).
+- **Local testing:** leave `AI_PROVIDER` empty and set no key to use a ChatGPT subscription (option 4; see `/login` in [Develop](../README.md#develop)).
 - A ChatGPT subscription cannot be used on a server.
 - After `npx eve link`, the pulled env may contain `VERCEL_OIDC_TOKEN`, which switches local runs from ChatGPT to the Gateway.
 - Restart `npm run dev` after changing env values, and Redeploy on Vercel.
