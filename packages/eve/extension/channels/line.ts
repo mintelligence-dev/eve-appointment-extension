@@ -373,8 +373,22 @@ export default defineChannel<LineState, { state: LineState }>({
     },
 
     // A card left over from a turn with no reply must not ride on the next turn's answer.
-    "turn.settled"(_event, ctx) {
-      ctx.channel.state.pendingCard = null;
+    async "turn.settled"(event, ctx) {
+      const { state } = ctx.channel;
+      state.pendingCard = null;
+      // The model call failed (provider down, out of credit, timeout): the customer would otherwise get
+      // no answer at all. Say so, so they know to try again.
+      if (event.data.outcome === "failed") {
+        console.warn("[line] turn failed, sending an apology", event.data.error?.code, event.data.error?.id);
+        await post(state, [lineText(t().failed)]).catch((err) => console.error("[line] apology failed", err));
+      }
+    },
+
+    // A session that fails ends its turn "cancelled" and carries the error here instead.
+    async "session.ended"(event, ctx) {
+      if (event.data.outcome !== "failed") return;
+      console.warn("[line] session failed, sending an apology", event.data.error?.code, event.data.error?.id);
+      await post(ctx.channel.state, [lineText(t().failed)]).catch((err) => console.error("[line] apology failed", err));
     },
   },
 });
