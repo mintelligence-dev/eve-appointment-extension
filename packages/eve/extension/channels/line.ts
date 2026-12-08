@@ -197,19 +197,23 @@ async function buildCard(message: string, card: PendingCard) {
   }
 }
 
-/** The agent's reply with its card, or as text when there is no card or LINE would refuse it. */
+/**
+ * The agent's reply as text, then the card for the last tool result when there is one. Both go in
+ * the same free reply (up to five messages), so the card stays short and holds only the booking.
+ */
 async function replyMessages(value: string, card: PendingCard | null): Promise<LineOutboundMessage[]> {
+  const text = render(value);
   const flex = card ? await buildCard(value, card) : null;
   if (flex) {
     try {
       // lineFlex checks LINE's limits (alt text, bubble size, labels) before anything is sent.
-      return [lineFlex(flex.altText, flex.contents as LineFlexContainer)];
+      return [...text, lineFlex(flex.altText, flex.contents as LineFlexContainer)];
     } catch (err) {
-      // A card LINE would refuse must not cost the customer the answer: send it as text instead.
+      // A card LINE would refuse must not cost the customer the answer: send the text alone.
       console.error(`[line] ${card?.kind} card failed validation, sending text`, err);
     }
   }
-  return render(value);
+  return text;
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -2,6 +2,15 @@
 
 Changes that matter to people who install the packages or deploy the example agent. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.4.0 (`@mintelligence/eve-appointment`)
+
+- **Redesigned LINE cards.** The agent's words now go out as a normal text message, followed by a short card that holds only the booking. Both go in the same free reply.
+  - **Pick a time:** a carousel with one card per day, at most 5 days. Times appear as tappable chips grouped into morning, afternoon and evening.
+  - **Who would you like?:** a list of people, then "anyone available".
+  - **Review your booking:** the date and time shown large, the details, a Confirm button and a quieter Change link.
+  - **You're booked:** the same layout in green, with an **Add to Google Calendar** button.
+- The postback format is unchanged, so cards already sent still work.
+
 ## 0.3.0 (`@mintelligence/eve-appointment`) and 0.2.0 (`@mintelligence/eve-appointment-core`)
 
 - **English mode.** The extension takes `language: "th" | "en"` (default `"th"`). With `"en"`:

@@ -1,6 +1,6 @@
 {
   "name": "@mintelligence/eve-appointment",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "eve extension: a LINE booking assistant for shops that take appointments. It offers free times from Google Calendar with Flex cards, confirms before booking, and reads the shop's services, staff and opening hours from a Google Sheet.",
   "keywords": [
     "line",
