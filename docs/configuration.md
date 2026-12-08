@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md) · [ภาษาไทย](configuration.th.md)
 
-Every value is a secret. **Never commit them.** For local runs, put them in `.env.local` (already ignored by git). For deployments, add them in Vercel → Project → **Settings → Environment Variables** (the Deploy button asks for LINE, Google, `CONFIG_SHEET_ID`, `AI_PROVIDER` and `AI_API_KEY` when it creates the project).
+Every value is a secret. **Never commit them.** For local runs, put them in `.env.local` (already ignored by git). For deployments, add them in Vercel → Project → **Settings → Environment Variables** (the Deploy button asks for LINE, Google, `CONFIG_SHEET_ID` and `AI_GATEWAY_API_KEY` when it creates the project).
 
 | Variable | Required | For |
 |---|---|---|
@@ -13,12 +13,8 @@ Every value is a secret. **Never commit them.** For local runs, put them in `.en
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | Optional | Older form: the whole JSON key on one line, instead of the 2 values above |
 | `GOOGLE_CALENDAR_ID` | Recommended | The calendar that holds bookings. If you [split doctors/staff](google-sheet.md#doctors-and-staff-staff-tab), it becomes a combined calendar holding a copy of every booking for the owner (optional) |
 | `CONFIG_SHEET_ID` | Optional | The Google Sheet with the shop data (see [Shop data](google-sheet.md)). Empty or `demo` = the made-up clinic. The Deploy button pre-fills `demo`; replace it with your Sheet ID to use your own data |
-| `AI_PROVIDER` | ✅ when deploying | The AI provider: `anthropic` · `openai` · `gateway` (the Deploy button pre-fills `anthropic`; you can change it) |
-| `AI_API_KEY` | ✅ when deploying | The key for the provider in `AI_PROVIDER` |
-| `ANTHROPIC_API_KEY` | Optional | Older name, used when `AI_PROVIDER` is not set: calls Claude directly |
-| `OPENAI_API_KEY` | Optional | Older name, used when `AI_PROVIDER` is not set: calls OpenAI directly |
-| `AI_GATEWAY_API_KEY` | Optional | Older name, used when `AI_PROVIDER` is not set: calls go through AI Gateway |
-| `AI_MODEL` | Optional | Changes the model within the selected provider |
+| `AI_GATEWAY_API_KEY` | ✅ | A Vercel AI Gateway key for the model. Give it a spending limit. On Vercel the deployment's OIDC token also works, without a limit of its own |
+| `AI_MODEL` | Optional | Any `provider/model` id in the AI Gateway catalog. Default `anthropic/claude-sonnet-5` |
 
 > Without the Google values the agent still runs, but tells customers it cannot check the schedule yet. The LINE values are always required, or the app will not start (details below).
 
@@ -42,27 +38,15 @@ For `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_CALENDAR_ID`, see [G
 
 ### Model selection
 
-**Option 1: `AI_PROVIDER` + `AI_API_KEY`** (for deploys; the Deploy button requires both)
+The model goes through [Vercel AI Gateway](https://vercel.com/docs/ai-gateway), like the other eve extension examples: one key reaches every provider in the catalog.
 
-| `AI_PROVIDER` | `AI_API_KEY` | Default model | Example `AI_MODEL` |
-|---|---|---|---|
-| `anthropic` | An Anthropic key (`sk-ant-…`) | `claude-sonnet-5` | `claude-haiku-5.5` |
-| `openai` | An OpenAI key | `gpt-5.6-luna` | `gpt-5.6-sol` |
-| `gateway` | A Vercel AI Gateway key | `openai/gpt-5.6-luna` | `anthropic/claude-sonnet-5`, `google/…` (needs the `provider/` prefix) |
+| Variable | Default | Example |
+|---|---|---|
+| `AI_GATEWAY_API_KEY` | – | Vercel → **AI Gateway** → API Keys → Create key |
+| `AI_MODEL` | `anthropic/claude-sonnet-5` | `anthropic/claude-haiku-5.5` (cheaper), `openai/gpt-5.6-luna`, `google/…` (needs the `provider/` prefix) |
 
-- `gateway` reaches many providers with one key: switch providers by changing `AI_MODEL`. Usage is billed through the Vercel account's AI Gateway.
-- Any other `AI_PROVIDER` value fails the build with a message listing the valid values.
-
-**Option 2: no `AI_PROVIDER`.** The model is picked from the keys you have. The first match wins:
-
-| Order | Condition | Provider | Default model |
-|---|---|---|---|
-| 1 | `ANTHROPIC_API_KEY` is set | Anthropic directly | `claude-sonnet-5` |
-| 2 | `OPENAI_API_KEY` is set | OpenAI directly | `gpt-5.6-luna` |
-| 3 | `AI_GATEWAY_API_KEY` / `VERCEL_OIDC_TOKEN` is set, or running on Vercel | AI Gateway | `openai/gpt-5.6-luna` |
-| 4 | No key at all | ChatGPT subscription | `gpt-5.6-luna` |
-
-- **Local testing:** leave `AI_PROVIDER` empty and set no key to use a ChatGPT subscription (option 4; see `/login` in [Develop](../README.md#develop)).
-- A ChatGPT subscription cannot be used on a server.
-- After `npx eve link`, the pulled env may contain `VERCEL_OIDC_TOKEN`, which switches local runs from ChatGPT to the Gateway.
-- Restart `npm run dev` after changing env values, and Redeploy on Vercel.
+- **Set a budget on the key** (AI Gateway → Budgets) as the hard spending cap, and leave auto top-up off. Anyone who adds the LINE OA can talk to the agent.
+- Usage is billed per token at the provider's list price, through the Vercel account that owns the key.
+- **On Vercel without a key**, the deployment's OIDC token is used. It works, but it has no spending limit of its own.
+- **Locally without a key**, run `npx eve link` once: the pulled env has a `VERCEL_OIDC_TOKEN` that expires after about 12 hours (run it again then).
+- `AI_MODEL` is read when eve builds the agent. Restart `npm run dev` after changing env values, and Redeploy on Vercel.

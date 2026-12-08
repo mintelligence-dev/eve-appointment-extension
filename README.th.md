@@ -14,9 +14,9 @@
 
 > **เป็น PoC ใช้ข้อมูลสมมติเท่านั้น ห้ามใส่ข้อมูลลูกค้าจริง** เพราะข้อความวิ่งผ่าน provider ของโมเดล (PDPA)
 
-ติดตั้ง agent ตัวอย่างเป็นของคุณเอง ปุ่มจะถาม LINE channel, Service Account และ calendar ของ Google และ key ของ AI ([ทีละขั้น](#deploy-agent-ตัวอย่าง)):
+ติดตั้ง agent ตัวอย่างเป็นของคุณเอง ปุ่มจะถาม LINE channel, Service Account และ calendar ของ Google และ key ของ AI Gateway ([ทีละขั้น](#deploy-agent-ตัวอย่าง)):
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension&root-directory=examples%2Fappointment-agent&project-name=clinic-appointment&repository-name=clinic-appointment&env=LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN,GOOGLE_CLIENT_EMAIL,GOOGLE_PRIVATE_KEY,GOOGLE_CALENDAR_ID,CONFIG_SHEET_ID,AI_PROVIDER,AI_API_KEY&envDefaults=%7B%22CONFIG_SHEET_ID%22%3A%22demo%22%2C%22AI_PROVIDER%22%3A%22anthropic%22%7D&envDescription=LINE%20Messaging%20API%20credentials%2C%20Google%20service%20account%2C%20Google%20Calendar%20ID%2C%20shop-data%20Google%20Sheet%20ID%20%28or%20demo%29%2C%20and%20an%20AI%20key.%20AI_PROVIDER%20is%20anthropic%2C%20openai%20or%20gateway.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension%2Fblob%2Fmain%2Fdocs%2Fconfiguration.md)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension&root-directory=examples%2Fappointment-agent&project-name=clinic-appointment&repository-name=clinic-appointment&env=LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN,GOOGLE_CLIENT_EMAIL,GOOGLE_PRIVATE_KEY,GOOGLE_CALENDAR_ID,CONFIG_SHEET_ID,AI_GATEWAY_API_KEY&envDefaults=%7B%22CONFIG_SHEET_ID%22%3A%22demo%22%7D&envDescription=LINE%20Messaging%20API%20credentials%2C%20Google%20service%20account%2C%20Google%20Calendar%20ID%2C%20shop-data%20Google%20Sheet%20ID%20%28or%20demo%29%2C%20and%20an%20AI%20Gateway%20key%20with%20a%20spending%20limit.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension%2Fblob%2Fmain%2Fdocs%2Fconfiguration.md)
 
 > แพ็กเกจเปลี่ยนชื่อแล้ว: `@eve-appointment-extension/eve` เป็น `@mintelligence/eve-appointment` และ `@eve-appointment-extension/core` เป็น `@mintelligence/eve-appointment-core` ดู[บันทึกการเปลี่ยนแปลง](CHANGELOG.md)
 
@@ -51,7 +51,7 @@
 3. **จองลง Google Calendar** เวลาว่างมาจาก event จริง แต่ละคนมี calendar ของตัวเองได้ และมีสำเนาทุกการจองใน calendar รวมของร้าน
 4. **ตั้งค่าร้านจาก Google Sheet** ชื่อร้าน บริการและความยาว เวลาทำการ วันปิด ผู้ให้บริการ และกฎของร้าน แก้แล้วมีผลภายใน 1 นาที ไม่ต้อง deploy ใหม่ ถ้าไม่มี Sheet ใช้คลินิกสมมติ
 5. **ปิดตามวันหยุดนักขัตฤกษ์ไทยอัตโนมัติ** และตั้งวันปิด/เปิดพิเศษรายวันได้ในแท็บ `closures`
-6. **เลือก AI ได้หลายเจ้า** Anthropic, OpenAI หรือ Vercel AI Gateway เลือกด้วย `AI_PROVIDER`
+6. **ใช้โมเดลไหนก็ได้ที่มีใน Vercel AI Gateway** ใช้ `AI_GATEWAY_API_KEY` ตัวเดียว และเปลี่ยนรุ่นด้วย `AI_MODEL` (ค่าเริ่มต้น `anthropic/claude-sonnet-5`)
 
 ## การป้องกัน
 
@@ -113,8 +113,7 @@ agent จะได้ channel `appointment__line` (webhook ที่ `/eve/v1/li
 |---|---|---|
 | `LINE_CHANNEL_SECRET` | ตรวจลายเซ็น webhook **จำเป็น ไม่งั้นแอปไม่ขึ้น** | LINE Developers Console → channel → Basic settings → **Channel secret** |
 | `LINE_CHANNEL_ACCESS_TOKEN` | token สำหรับส่งข้อความ LINE **จำเป็น** | LINE Developers Console → channel → Messaging API → **Channel access token (long-lived)** → Issue |
-| `AI_PROVIDER` | `anthropic` (กรอกไว้ให้) `openai` หรือ `gateway` | เลือกเอง ([การเลือกโมเดล](docs/configuration.th.md#การเลือกโมเดล)) |
-| `AI_API_KEY` | key ของ provider นั้น | Claude Console, OpenAI Platform หรือ Vercel → AI Gateway |
+| `AI_GATEWAY_API_KEY` | key ของโมเดล ควรตั้งงบไว้ | Vercel → **AI Gateway** → API Keys → Create key แล้วตั้ง budget ([การเลือกโมเดล](docs/configuration.th.md#การเลือกโมเดล)) |
 | `GOOGLE_CLIENT_EMAIL` | service account ที่อ่าน Sheet และเขียน calendar | `client_email` ในไฟล์ JSON key ของ service account ([ตั้งค่า Google Calendar](#ตั้งค่า-google-calendar)) |
 | `GOOGLE_PRIVATE_KEY` | key ของ service account นั้น | `private_key` ในไฟล์ JSON เดียวกัน ใส่ทั้งค่า |
 | `GOOGLE_CALENDAR_ID` | calendar ที่เก็บการจอง | Google Calendar → ตั้งค่าของ calendar → **ผสานรวมปฏิทิน** → รหัสปฏิทิน |
@@ -146,13 +145,13 @@ event ที่ไม่ได้ตั้งเป็น **ว่าง** จ�
 
 ### Environment variables
 
-ทุกตัวแปรอธิบายไว้ใน [`.env.example`](examples/appointment-agent/.env.example) และ [docs/configuration.th.md](docs/configuration.th.md) **ห้าม commit `.env.local` หรือค่าจริง** จำเป็น: `LINE_CHANNEL_SECRET` และ `LINE_CHANNEL_ACCESS_TOKEN` (ไม่มีแอปไม่ขึ้น แม้เทสใน terminal อย่างเดียว) และโมเดล: `AI_PROVIDER` + `AI_API_KEY` ถ้าจะจองลงปฏิทินจริง: `GOOGLE_CLIENT_EMAIL` `GOOGLE_PRIVATE_KEY` และ `GOOGLE_CALENDAR_ID` (หรือแบบเดิม `GOOGLE_SERVICE_ACCOUNT_KEY` คือ JSON ทั้งไฟล์ในบรรทัดเดียว) ถ้าจะใช้ข้อมูลร้านเอง: `CONFIG_SHEET_ID` ไม่บังคับ: `AI_MODEL` เปลี่ยนรุ่นโมเดลใน provider เดิม แก้ค่าใน Vercel แล้วต้อง **Redeploy** ถึงจะมีผล
+ทุกตัวแปรอธิบายไว้ใน [`.env.example`](examples/appointment-agent/.env.example) และ [docs/configuration.th.md](docs/configuration.th.md) **ห้าม commit `.env.local` หรือค่าจริง** จำเป็น: `LINE_CHANNEL_SECRET` และ `LINE_CHANNEL_ACCESS_TOKEN` (ไม่มีแอปไม่ขึ้น แม้เทสใน terminal อย่างเดียว) และ key ของโมเดล: `AI_GATEWAY_API_KEY` ถ้าจะจองลงปฏิทินจริง: `GOOGLE_CLIENT_EMAIL` `GOOGLE_PRIVATE_KEY` และ `GOOGLE_CALENDAR_ID` (หรือแบบเดิม `GOOGLE_SERVICE_ACCOUNT_KEY` คือ JSON ทั้งไฟล์ในบรรทัดเดียว) ถ้าจะใช้ข้อมูลร้านเอง: `CONFIG_SHEET_ID` ไม่บังคับ: `AI_MODEL` เป็น id แบบ `provider/model` ที่มีใน AI Gateway แก้ค่าใน Vercel แล้วต้อง **Redeploy** ถึงจะมีผล
 
 ### ค่าใช้จ่าย
 
 **LINE:** reply ฟรี push นับโควตารายเดือนของแพ็กเกจ LINE Official Account state ของแชทเก็บใน memory ถ้าคำตอบไปออกที่ serverless instance อื่นที่ไม่มี reply token จะส่งเป็น push แทน
 
-**โมเดล:** คิดตาม token ของ provider ที่เลือก **ยังไม่ได้วัดจากการใช้งานจริง**
+**โมเดล:** คิดตาม token ผ่าน [AI Gateway](https://vercel.com/docs/ai-gateway/pricing) ตามราคาของ provider **ยังไม่ได้วัดจากการใช้งานจริง** ตั้ง budget ของ key ไว้เป็นเพดานค่าใช้จ่าย
 
 **บริการอื่น:** Google Calendar และ Sheets API ฟรีภายในโควตา Vercel แพ็กเกจ Hobby ใช้ลองได้ แต่ใช้เชิงพาณิชย์ต้องเป็น Pro
 
@@ -162,12 +161,12 @@ event ที่ไม่ได้ตั้งเป็น **ว่าง** จ�
 
 ```bash
 npm install                                     # ทั้ง workspace
-cp examples/appointment-agent/.env.example examples/appointment-agent/.env.local   # อย่างน้อยใส่ค่า LINE
+cp examples/appointment-agent/.env.example examples/appointment-agent/.env.local   # ค่า LINE + AI_GATEWAY_API_KEY
 npm run dev                                     # eve dev ที่ http://127.0.0.1:2000
 cloudflared tunnel --url http://localhost:2000  # LINE เรียกได้แค่ HTTPS
 ```
 
-แล้วตั้ง Webhook URL ของ channel เป็น `https://<tunnel>/eve/v1/line` ([ตั้งค่า LINE](docs/line.th.md)) ถ้าไม่มี key ของโมเดล พิมพ์ `/login` ใน TUI แล้วเลือก **ChatGPT Subscription** เพื่อเทสในเครื่อง
+แล้วตั้ง Webhook URL ของ channel เป็น `https://<tunnel>/eve/v1/line` ([ตั้งค่า LINE](docs/line.th.md)) ถ้าไม่มี `AI_GATEWAY_API_KEY` ให้รัน `npx eve link` ครั้งเดียวเพื่อใช้สิทธิ์ AI Gateway ของ Vercel project ที่ link ไว้
 
 | คำสั่ง | |
 |---|---|
@@ -196,7 +195,7 @@ packages/
     extension/lib/               การ์ด Flex และการเข้ารหัส postback
 examples/appointment-agent/      agent ตัวอย่าง ที่ปุ่ม Deploy ติดตั้งให้
   appointment.config.ts          ค่าตั้งของ extension อ่านจาก environment variables
-  agent/agent.ts                 โมเดล (AI_PROVIDER) และ defaultTools: false
+  agent/agent.ts                 โมเดล (AI_MODEL ผ่าน AI Gateway) และ defaultTools: false
   agent/extensions/appointment.ts  mount extension ด้วย config ด้านบน
   agent/instructions.md          บทบาทและวิธีพูด
   .env.example                   environment variables ทั้งหมด
@@ -204,7 +203,7 @@ templates/                       template ข้อมูลร้านสำ�
 docs/                            คู่มือตั้งค่า (อังกฤษ *.md · ไทย *.th.md)
 ```
 
-สร้างด้วย [eve](https://eve.dev) · Vercel AI SDK 7 · Vercel [Chat SDK](https://chat-sdk.dev) 4 กับ [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · LINE Messaging API · Google Calendar และ Sheets API · Zod 4 · TypeScript 7
+สร้างด้วย [eve](https://eve.dev) · Vercel AI SDK 7 และ AI Gateway · Vercel [Chat SDK](https://chat-sdk.dev) 4 กับ [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · LINE Messaging API · Google Calendar และ Sheets API · Zod 4 · TypeScript 7
 
 ## ข้อจำกัด
 

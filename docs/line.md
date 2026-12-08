@@ -54,8 +54,7 @@ Message the OA from LINE on your phone. The agent replies (a little slower than 
 | Symptom | Likely cause |
 |---|---|
 | Dev server does not start | `LINE_CHANNEL_SECRET` / `LINE_CHANNEL_ACCESS_TOKEN` missing from `.env.local`, or Node is not 24.x |
-| Agent does not reply / model error | Not logged in to ChatGPT locally with `/login`, wrong API key, or expired OIDC token (run `npx eve link` again) |
-| ChatGPT error on Vercel | Should not happen, because Vercel always uses the Gateway. If it does, check that the `VERCEL` env is set |
+| Agent does not reply / model error | `AI_GATEWAY_API_KEY` missing or wrong, the key's budget is used up, or an expired OIDC token locally (run `npx eve link` again) |
 | Verify fails | Forgot to append `/eve/v1/line`, the tunnel or dev server is not running, or the URL is from an old tunnel |
 | Messages get no reply | Use webhook is still Off, or the access token is wrong (check the `npm run dev` terminal log) |
 | LINE sends its own auto-reply too | Auto-response messages are not turned off |

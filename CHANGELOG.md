@@ -6,6 +6,7 @@ Changes that matter to people who install the packages or deploy the example age
 
 - The agent the Deploy button installs moved from the repository root to [`examples/appointment-agent`](examples/appointment-agent), like the other eve extension repositories. The Deploy button sets the Vercel Root Directory for you. **A Vercel project already linked to this repository must set Root Directory to `examples/appointment-agent`**, or its next deploy fails. The environment variables are the same.
 - `examples/appointment-agent/appointment.config.ts` holds the extension settings, read from environment variables. `.env.local` now lives in `examples/appointment-agent/`.
+- The example agent's model now goes through Vercel AI Gateway, like the other eve extension examples. Set `AI_GATEWAY_API_KEY` (and optionally `AI_MODEL`, a `provider/model` id; default `anthropic/claude-sonnet-5`). `AI_PROVIDER`, `AI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and local ChatGPT login are no longer read. **An existing deployment must add `AI_GATEWAY_API_KEY` and redeploy** (on Vercel the OIDC token works without it, with no spending limit of its own).
 - The packages did not change.
 
 ## New package names

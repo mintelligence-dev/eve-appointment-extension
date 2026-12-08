@@ -55,8 +55,7 @@ https://xxxx-xxxx-xxxx.trycloudflare.com/eve/v1/line
 | อาการ | สาเหตุที่เป็นไปได้ |
 |---|---|
 | dev server เปิดไม่ขึ้น | ไม่มี `LINE_CHANNEL_SECRET` / `LINE_CHANNEL_ACCESS_TOKEN` ใน `.env.local` หรือ Node ไม่ใช่ 24.x |
-| agent ไม่ตอบ / error เรื่องโมเดล | local ยังไม่ได้ `/login` ChatGPT, API key ผิด, หรือ OIDC token หมดอายุ (รัน `npx eve link` ใหม่) |
-| บน Vercel error เรื่อง ChatGPT | ไม่ควรเกิด เพราะบน Vercel จะใช้ Gateway เสมอ ถ้าเกิดให้เช็กว่ามี env `VERCEL` |
+| agent ไม่ตอบ / error เรื่องโมเดล | ไม่มีหรือใส่ `AI_GATEWAY_API_KEY` ผิด งบของ key หมด หรือ OIDC token ในเครื่องหมดอายุ (รัน `npx eve link` ใหม่) |
 | Verify ไม่ผ่าน | ลืมต่อ `/eve/v1/line`, ท่อหรือ dev server ไม่ได้รันอยู่, หรือ URL เป็นของท่อรอบก่อน |
 | ทักแล้ว agent ไม่ตอบ | Use webhook ยังเป็น Off หรือ access token ผิด (ดู log ใน terminal ของ `npm run dev`) |
 | LINE ตอบข้อความอัตโนมัติซ้อน | ยังไม่ได้ปิด Auto-response messages |

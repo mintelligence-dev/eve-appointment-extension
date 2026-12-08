@@ -14,9 +14,9 @@ Take bookings on a LINE Official Account for appointment-based businesses (clini
 
 > **This is a PoC. Use made-up data only, never real customer data:** messages pass through the model provider (PDPA).
 
-Deploy your own copy of the example agent. The button asks for your LINE channel, a Google service account and calendar, and an AI key ([step by step](#deploy-the-example-agent)):
+Deploy your own copy of the example agent. The button asks for your LINE channel, a Google service account and calendar, and an AI Gateway key ([step by step](#deploy-the-example-agent)):
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension&root-directory=examples%2Fappointment-agent&project-name=clinic-appointment&repository-name=clinic-appointment&env=LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN,GOOGLE_CLIENT_EMAIL,GOOGLE_PRIVATE_KEY,GOOGLE_CALENDAR_ID,CONFIG_SHEET_ID,AI_PROVIDER,AI_API_KEY&envDefaults=%7B%22CONFIG_SHEET_ID%22%3A%22demo%22%2C%22AI_PROVIDER%22%3A%22anthropic%22%7D&envDescription=LINE%20Messaging%20API%20credentials%2C%20Google%20service%20account%2C%20Google%20Calendar%20ID%2C%20shop-data%20Google%20Sheet%20ID%20%28or%20demo%29%2C%20and%20an%20AI%20key.%20AI_PROVIDER%20is%20anthropic%2C%20openai%20or%20gateway.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension%2Fblob%2Fmain%2Fdocs%2Fconfiguration.md)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension&root-directory=examples%2Fappointment-agent&project-name=clinic-appointment&repository-name=clinic-appointment&env=LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN,GOOGLE_CLIENT_EMAIL,GOOGLE_PRIVATE_KEY,GOOGLE_CALENDAR_ID,CONFIG_SHEET_ID,AI_GATEWAY_API_KEY&envDefaults=%7B%22CONFIG_SHEET_ID%22%3A%22demo%22%7D&envDescription=LINE%20Messaging%20API%20credentials%2C%20Google%20service%20account%2C%20Google%20Calendar%20ID%2C%20shop-data%20Google%20Sheet%20ID%20%28or%20demo%29%2C%20and%20an%20AI%20Gateway%20key%20with%20a%20spending%20limit.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-appointment-extension%2Fblob%2Fmain%2Fdocs%2Fconfiguration.md)
 
 > The packages were renamed: `@eve-appointment-extension/eve` is now `@mintelligence/eve-appointment`, and `@eve-appointment-extension/core` is now `@mintelligence/eve-appointment-core`. See the [changelog](CHANGELOG.md).
 
@@ -51,7 +51,7 @@ customer ◀── answer + Flex card (reply) ◀──────────�
 3. **Books into Google Calendar.** Free slots come from real events. Each person can have their own calendar, with a copy of every booking in the shop's combined calendar.
 4. **Sets up each shop from a Google Sheet:** name, services and their length, opening hours, closed days, staff and shop rules. Edits apply within 1 minute, with no redeploy. Without a Sheet it uses a made-up clinic.
 5. **Closes on Thai public holidays automatically**, with per-day closed/open overrides in the `closures` tab.
-6. **Works with several AI providers:** Anthropic, OpenAI or Vercel AI Gateway, chosen with `AI_PROVIDER`.
+6. **Any model on Vercel AI Gateway:** one `AI_GATEWAY_API_KEY`, and `AI_MODEL` to switch models (default `anthropic/claude-sonnet-5`).
 
 ## Safeguards
 
@@ -113,8 +113,7 @@ The CLI way, and what to check afterwards, is in [docs/deploy.md](docs/deploy.md
 |---|---|---|
 | `LINE_CHANNEL_SECRET` | Verifies webhook signatures. **Required, or the app does not start** | LINE Developers Console → channel → Basic settings → **Channel secret** |
 | `LINE_CHANNEL_ACCESS_TOKEN` | Token for sending LINE messages. **Required** | LINE Developers Console → channel → Messaging API → **Channel access token (long-lived)** → Issue |
-| `AI_PROVIDER` | `anthropic` (pre-filled), `openai` or `gateway` | Your choice ([model selection](docs/configuration.md#model-selection)) |
-| `AI_API_KEY` | The key for that provider | Claude Console, OpenAI Platform, or Vercel → AI Gateway |
+| `AI_GATEWAY_API_KEY` | The model key. Give it a spending limit | Vercel → **AI Gateway** → API Keys → Create key, then set a budget ([model selection](docs/configuration.md#model-selection)) |
 | `GOOGLE_CLIENT_EMAIL` | The service account that reads the Sheet and writes the calendar | `client_email` in the service account's JSON key ([Set up Google Calendar](#set-up-google-calendar)) |
 | `GOOGLE_PRIVATE_KEY` | That service account's key | `private_key` in the same JSON key, the whole value |
 | `GOOGLE_CALENDAR_ID` | The calendar that holds bookings | Google Calendar → the calendar's settings → **Integrate calendar** → Calendar ID |
@@ -146,13 +145,13 @@ Any event not marked **Free** blocks that time, so you can block a lunch break w
 
 ### Environment variables
 
-Every variable is described in [`.env.example`](examples/appointment-agent/.env.example) and [docs/configuration.md](docs/configuration.md). **Never commit `.env.local` or real values.** Required: `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN` (without them the app does not start, even for terminal-only testing), and a model: `AI_PROVIDER` + `AI_API_KEY`. For a real calendar: `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_CALENDAR_ID` (or the older `GOOGLE_SERVICE_ACCOUNT_KEY`, the whole JSON on one line). For your own shop: `CONFIG_SHEET_ID`. Optional: `AI_MODEL` to change the model within the provider. Changes in Vercel take effect after a **Redeploy**.
+Every variable is described in [`.env.example`](examples/appointment-agent/.env.example) and [docs/configuration.md](docs/configuration.md). **Never commit `.env.local` or real values.** Required: `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN` (without them the app does not start, even for terminal-only testing), and a model key: `AI_GATEWAY_API_KEY`. For a real calendar: `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_CALENDAR_ID` (or the older `GOOGLE_SERVICE_ACCOUNT_KEY`, the whole JSON on one line). For your own shop: `CONFIG_SHEET_ID`. Optional: `AI_MODEL`, any `provider/model` id in the AI Gateway catalog. Changes in Vercel take effect after a **Redeploy**.
 
 ### Costs
 
 **LINE:** replies are free; pushes count against the LINE Official Account plan's monthly quota. Chat state lives in memory, so when a reply lands on a different serverless instance than the one that kept the reply token, it goes out as a push.
 
-**Model:** charged per token by the provider you choose; **not yet measured from live use**.
+**Model:** billed per token through [AI Gateway](https://vercel.com/docs/ai-gateway/pricing) at the provider's list price; **not yet measured from live use**. Set a budget on the key as the hard spending cap.
 
 **Other services:** the Google Calendar and Sheets APIs are free within their quotas. The Vercel Hobby plan is fine for trying it out, but commercial use requires Pro.
 
@@ -162,12 +161,12 @@ Requires **Node.js 24**.
 
 ```bash
 npm install                                     # the whole workspace
-cp examples/appointment-agent/.env.example examples/appointment-agent/.env.local   # add the LINE values at least
+cp examples/appointment-agent/.env.example examples/appointment-agent/.env.local   # LINE values + AI_GATEWAY_API_KEY
 npm run dev                                     # eve dev on http://127.0.0.1:2000
 cloudflared tunnel --url http://localhost:2000  # LINE only calls HTTPS
 ```
 
-Then set the channel's Webhook URL to `https://<tunnel>/eve/v1/line` ([LINE setup](docs/line.md)). Without a model key, type `/login` in the TUI and choose **ChatGPT Subscription** to test locally.
+Then set the channel's Webhook URL to `https://<tunnel>/eve/v1/line` ([LINE setup](docs/line.md)). Without `AI_GATEWAY_API_KEY`, run `npx eve link` once to use the linked Vercel project's AI Gateway access.
 
 | Command | |
 |---|---|
@@ -196,7 +195,7 @@ packages/
     extension/lib/               the Flex cards and postback encoding
 examples/appointment-agent/      the example agent, what the Deploy button installs
   appointment.config.ts          extension settings, read from environment variables
-  agent/agent.ts                 the model (AI_PROVIDER) and defaultTools: false
+  agent/agent.ts                 the model (AI_MODEL via AI Gateway) and defaultTools: false
   agent/extensions/appointment.ts  mounts the extension with the config above
   agent/instructions.md          persona and tone
   .env.example                   every environment variable
@@ -204,7 +203,7 @@ templates/                       the shop-data Sheet template
 docs/                            setup guides (English *.md · Thai *.th.md)
 ```
 
-Built with [eve](https://eve.dev) · Vercel AI SDK 7 · Vercel [Chat SDK](https://chat-sdk.dev) 4 with [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · LINE Messaging API · Google Calendar and Sheets APIs · Zod 4 · TypeScript 7.
+Built with [eve](https://eve.dev) · Vercel AI SDK 7 and AI Gateway · Vercel [Chat SDK](https://chat-sdk.dev) 4 with [`@mintelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · LINE Messaging API · Google Calendar and Sheets APIs · Zod 4 · TypeScript 7.
 
 ## Limits
 
