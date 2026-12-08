@@ -7,6 +7,7 @@ import { getDayCalendar } from "../lib/core";
 import {
   DATE_PATTERN,
   TIME_PATTERN,
+  addDays,
   bookingWindow,
   computeAvailableSlots,
   dateRangeToMs,
@@ -14,6 +15,9 @@ import {
   mergeSlotResults,
 } from "../lib/core";
 import { pickProviders, readProvidersBusy } from "../lib/core";
+
+/** How many days after the requested range to look for free times when it has none. */
+const ALTERNATIVE_DAYS = 7;
 
 export default defineTool({
   description:
@@ -76,18 +80,43 @@ export default defineTool({
         bookingWindow: bookingWindow(rules, now),
       };
       const calendar = await getDayCalendar(config);
-      const query = { rules, durationMinutes: service.minutes, startDate, endDate: end, now, timeFrom, timeTo, calendar };
 
-      // รอบแรกไม่มีข้อมูล calendar: ใช้หาช่วงวันที่ที่จองได้จริง เพื่อดึง event เท่าที่จำเป็น
-      const window = computeAvailableSlots({ ...query, busy: [] });
-      if (!window.searchedFrom || !window.searchedTo) {
-        return { ok: true, ...base, ...window };
+      /** Free start times between two dates, for every provider of the service. */
+      const search = async (from: string, to: string) => {
+        const query = { rules, durationMinutes: service.minutes, startDate: from, endDate: to, now, timeFrom, timeTo, calendar };
+        // รอบแรกไม่มีข้อมูล calendar: ใช้หาช่วงวันที่ที่จองได้จริง เพื่อดึง event เท่าที่จำเป็น
+        const window = computeAvailableSlots({ ...query, busy: [] });
+        if (!window.searchedFrom || !window.searchedTo) return window;
+        const { timeMin, timeMax } = dateRangeToMs(window.searchedFrom, window.searchedTo);
+        const perProvider = await readProvidersBusy(pick.providers, timeMin, timeMax);
+        return mergeSlotResults(perProvider.map((p) => computeAvailableSlots({ ...query, busy: p.busy })));
+      };
+
+      const slots = await search(startDate, end);
+      if (slots.days.some((d) => d.times.length > 0) || !slots.searchedTo) {
+        return { ok: true, ...base, ...slots };
       }
 
-      const { timeMin, timeMax } = dateRangeToMs(window.searchedFrom, window.searchedTo);
-      const perProvider = await readProvidersBusy(pick.providers, timeMin, timeMax);
-      const slots = mergeSlotResults(perProvider.map((p) => computeAvailableSlots({ ...query, busy: p.busy })));
-      return { ok: true, ...base, ...slots };
+      // Nothing free on the days asked for (closed, holiday or full): look at the next week, so the
+      // customer gets a card of the nearest free days instead of having to ask again.
+      const { lastDate } = bookingWindow(rules, now);
+      const nextFrom = addDays(slots.searchedTo, 1);
+      const nextTo = addDays(slots.searchedTo, ALTERNATIVE_DAYS) < lastDate ? addDays(slots.searchedTo, ALTERNATIVE_DAYS) : lastDate;
+      if (nextFrom > lastDate) return { ok: true, ...base, ...slots };
+      const later = await search(nextFrom, nextTo);
+      const freeDays = later.days.filter((d) => d.times.length > 0).slice(0, 3);
+      if (freeDays.length === 0) return { ok: true, ...base, ...slots };
+      return {
+        ok: true,
+        ...base,
+        ...slots,
+        requestedDays: { from: slots.searchedFrom, to: slots.searchedTo },
+        days: freeDays,
+        alternativeDays: true,
+        message:
+          "ไม่มีคิวว่างในวันที่ลูกค้าขอ (ดูเหตุผลใน closedDays หรือเพราะเต็ม) ใน days คือวันใกล้ที่สุดที่ยังว่าง " +
+          "ระบบแสดงเป็นการ์ดให้ลูกค้ากดเลือกแล้ว บอกลูกค้าสั้นๆ ว่าวันที่ขอไม่ว่างเพราะอะไร แล้วชวนเลือกเวลาจากการ์ด ไม่ต้องไล่เวลาในข้อความ",
+      };
     } catch (err) {
       return toolErrorResult("get_available_slots", err, "ตรวจสอบตารางนัดไม่สำเร็จ");
     }

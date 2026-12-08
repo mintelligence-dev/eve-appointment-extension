@@ -10,6 +10,7 @@ Changes that matter to people who install the packages or deploy the example age
   - **Review your booking:** the date and time shown large, the details, a Confirm button and a quieter Change link.
   - **You're booked:** the same layout in green, with an **Add to Google Calendar** button.
 - The postback format is unchanged, so cards already sent still work.
+- **No dead end on a closed or full day.** When the days asked for have no free time, because of a holiday, a weekly closing day or a full calendar, `get_available_slots` looks at the following week. It returns up to 3 of the nearest free days (`alternativeDays: true`), so the customer still gets a time card. The booking rules now tell the model to call the tool even when the shop data says the day is closed.
 
 ## 0.3.0 (`@mintelligence/eve-appointment`) and 0.2.0 (`@mintelligence/eve-appointment-core`)
 
